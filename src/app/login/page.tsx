@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DemoSignIn } from "@/components/demo-sign-in";
 import { LoginForm } from "@/components/login-form";
-import { DEMO_CARETAKER, DEMO_FAMILY, DEMO_PASSWORD } from "@/lib/demo";
+import { DEMO_CARETAKER, DEMO_FAMILY } from "@/lib/demo";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -18,11 +18,10 @@ export default function LoginPage() {
           clean, monthly flowers, and a birthday. These people are fiction.
         </p>
         <p>
-          <strong>{DEMO_FAMILY.email}</strong> and <strong>{DEMO_CARETAKER.email}</strong>, password{" "}
-          <strong>{DEMO_PASSWORD}</strong>.
+          <strong>{DEMO_FAMILY.email}</strong> and <strong>{DEMO_CARETAKER.email}</strong>.
         </p>
         <DemoSignIn />
-        <p className="fine">The buttons sign you in. You do not have to type the password.</p>
+        <p className="fine">The buttons sign you in.</p>
       </section>
     </div>
   );

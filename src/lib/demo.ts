@@ -1,6 +1,4 @@
-/** Fictional demo sign-in. Not real people. Password is public on purpose. */
-export const DEMO_PASSWORD = "tend-demo";
-
+/** Fictional sample accounts. Not real people. Sign-in is the demo route, not a password. */
 export const DEMO_FAMILY = {
   email: "family@example.com",
   name: "The Hart Family",
@@ -47,8 +45,7 @@ export const DEMO_VISITS = [
 
 export function demoPayload() {
   return {
-    notice: "Fictional demo sign-in. These are not real people.",
-    password: DEMO_PASSWORD,
+    notice: "Fictional sample family. These are not real people. Use the sign-in buttons.",
     family: {
       email: DEMO_FAMILY.email,
       name: DEMO_FAMILY.name,

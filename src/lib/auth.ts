@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { HttpError, isUniqueViolation } from "./errors";
 import { readSessionCookie } from "./http";
 import { hashPassword, verifyPassword } from "./password";
+import { DEMO_CARETAKER, DEMO_FAMILY } from "./demo";
 import { getAccountByEmail, getAccountById, getFamilyByAccount, deleteSession, insertSession } from "./records";
 import { sql, withTransaction } from "./db";
 import type { Account, FamilyProfile, Role } from "./types";
@@ -27,30 +28,32 @@ export async function signupAccount(input: SignupInput): Promise<Session> {
   const id = crypto.randomUUID();
   const passwordHash = await hashPassword(input.password);
   try {
-    if (input.role === "family") {
-      const familyId = crypto.randomUUID();
-      await withTransaction(async (query) => {
-        await query(
-          `insert into accounts (id, email, password_hash, role, name) values ($1, $2, $3, 'family', $4)`,
-          [id, input.email, passwordHash, input.name],
-        );
-        await query(
-          `insert into families (id, account_id, name, phone, email, connection) values ($1, $2, $3, $4, $5, $6)`,
-          [familyId, id, input.name, input.phone, input.email, input.connection],
-        );
-      });
-    } else {
-      await sql(
-        `insert into accounts (id, email, password_hash, role, name) values ($1, $2, $3, 'caretaker', $4)`,
+    if (input.role !== "family") throw new HttpError(403, "Only a family account can be created");
+    const familyId = crypto.randomUUID();
+    await withTransaction(async (query) => {
+      await query(
+        `insert into accounts (id, email, password_hash, role, name) values ($1, $2, $3, 'family', $4)`,
         [id, input.email, passwordHash, input.name],
       );
-    }
+      await query(
+        `insert into families (id, account_id, name, phone, email, connection) values ($1, $2, $3, $4, $5, $6)`,
+        [familyId, id, input.name, input.phone, input.email, input.connection],
+      );
+    });
   } catch (error) {
+    if (error instanceof HttpError) throw error;
     if (isUniqueViolation(error)) throw new HttpError(409, "An account with that email already exists");
     throw error;
   }
-  const family = input.role === "family" ? await getFamilyByAccount(id) : null;
-  return openSession(id, accountOf({ id, email: input.email, role: input.role, name: input.name }, family));
+  const family = await getFamilyByAccount(id);
+  return openSession(id, accountOf({ id, email: input.email, role: "family", name: input.name }, family));
+}
+
+export async function startDemoSession(which: "family" | "caretaker"): Promise<Session> {
+  const accountId = which === "family" ? DEMO_FAMILY.accountId : DEMO_CARETAKER.accountId;
+  const account = await reloadAccount(accountId);
+  if (account.role !== which) throw new HttpError(403, "That sample sign-in is not available");
+  return openSession(account.id, account);
 }
 
 export async function loginAccount(email: string, password: string): Promise<Session> {

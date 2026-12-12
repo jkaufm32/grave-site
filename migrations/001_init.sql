@@ -64,20 +64,19 @@ create table visits (
 create index visits_family_idx on visits (family_id);
 create index visits_queue_idx on visits (status, visit_on);
 
--- Public demo password for both accounts: tend-demo
--- Hash format: scrypt$salt$hash (Node scrypt, N=16384, r=8, p=1, 32 bytes)
+-- Sample accounts have no password. The demo route opens their sessions.
 insert into accounts (id, email, password_hash, role, name) values
   (
     '11111111-1111-4111-8111-111111111111',
     'family@example.com',
-    'scrypt$a6bfb791a8f95d55de36dca118e015e6$e8d1e828a0b5c9b2a674ee7af57d4a04b912928e50c3a635f66c0c8d7c280e43',
+    'disabled',
     'family',
     'The Hart Family'
   ),
   (
     '22222222-2222-4222-8222-222222222222',
     'caretaker@example.com',
-    'scrypt$a6bfb791a8f95d55de36dca118e015e6$e8d1e828a0b5c9b2a674ee7af57d4a04b912928e50c3a635f66c0c8d7c280e43',
+    'disabled',
     'caretaker',
     'Hearthstone caretaker'
   );

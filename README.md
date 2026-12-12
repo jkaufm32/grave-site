@@ -8,17 +8,17 @@ The product screens belong to the `ui` branch. This branch is the API. `src/app/
 
 Fictional accounts. Not real people.
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Family (The Hart Family) | `family@example.com` | `tend-demo` |
-| Caretaker | `caretaker@example.com` | `tend-demo` |
+| Role | How to open it |
+| --- | --- |
+| Family (The Hart Family) | **Try the demo** |
+| Caretaker | **Sign in as the caretaker** |
 
-The same facts are on the home page and at `GET /api/demo`.
+Those buttons are on the home page and the sign-in page. They open the sample accounts. There is no password for them. A family you create uses the password you choose, and signup only creates a family account.
 
 ## Click the demo
 
 1. Open the site. The home page explains weekly, monthly, and occasion visits.
-2. Choose **Try the demo**. That signs you in as `family@example.com` (The Hart Family). You do not have to type the password.
+2. Choose **Try the demo**. That signs you in as the Hart family.
 3. The home shows Evelyn Hart and Arthur Hart, a weekly clean, a monthly flower visit, and Evelyn's birthday.
 4. Open a visit to see requested, scheduled, or done.
 5. Sign out.
@@ -53,13 +53,15 @@ If a shell already has `DATABASE_URL` pointed at some other database, start the 
 Same origin. Every state-changing request is `POST`, `PATCH`, or `DELETE` with `Content-Type: application/json`. The browser sends the session cookie when you use `credentials: "include"`.
 
 ```ts
-await fetch("/api/auth/login", {
+await fetch("/api/auth/demo", {
   method: "POST",
   credentials: "include",
   headers: { "content-type": "application/json" },
-  body: JSON.stringify({ email: "family@example.com", password: "tend-demo" }),
+  body: JSON.stringify({ as: "family" }),
 });
 ```
+
+`as` is `"family"` or `"caretaker"`. A new family signs up with `POST /api/auth/login` after `POST /api/auth/signup`. Signup accepts only `role: "family"`.
 
 Sign-in sets an httpOnly cookie named `tend_session`. The token is not in the JSON. Logged-out `GET /api/auth/me` returns `{ "account": null }`.
 
@@ -136,8 +138,9 @@ New visits start as `requested`. The caretaker sends `{ "status": "scheduled" }`
 | --- | --- | --- | --- |
 | `GET /api/demo` | anyone | | demo emails, password, seeded ids |
 | `GET /api/health` | anyone | | `{ "ok": true }` |
-| `POST /api/auth/signup` | anyone | `{ email, password, role, name, phone?, connection? }` | `201 { account }` |
+| `POST /api/auth/signup` | anyone | `{ email, password, role: "family", name, phone?, connection? }` | `201 { account }` |
 | `POST /api/auth/login` | anyone | `{ email, password }` | `{ account }` |
+| `POST /api/auth/demo` | anyone | `{ as: "family" \| "caretaker" }` | `{ account }` for the sample accounts only |
 | `POST /api/auth/logout` | signed in | | `{ "ok": true }` |
 | `GET /api/auth/me` | anyone | | `{ account }` or `{ "account": null }` |
 | `GET /api/family` | family | | `{ profile }` |

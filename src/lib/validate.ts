@@ -1,7 +1,6 @@
 import { HttpError } from "./errors";
 import type { Cadence, Role, VisitStatus, VisitTasks } from "./types";
 
-const ROLES = ["family", "caretaker"] as const;
 const CADENCES = ["one_time", "weekly", "monthly", "special_occasion"] as const;
 const STATUSES = ["requested", "scheduled", "done"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -124,14 +123,13 @@ function parseTasks(value: unknown, fill: boolean): Partial<VisitTasks> {
 
 export function parseSignup(value: unknown): SignupInput {
   const body = record(value);
-  const role = body.role;
-  if (role !== "family" && role !== "caretaker") {
-    throw new HttpError(400, "role must be family or caretaker");
+  if (body.role !== "family") {
+    throw new HttpError(403, "Only a family account can be created");
   }
   return {
     email: parseEmail(body.email),
     password: parsePassword(body.password),
-    role: role as (typeof ROLES)[number],
+    role: "family",
     name: requiredString(body.name, "name", 120),
     phone: optionalString(body.phone, "phone", 40) ?? "",
     connection: optionalString(body.connection, "connection", 200) ?? "",

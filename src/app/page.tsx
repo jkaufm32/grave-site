@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DemoSignIn } from "@/components/demo-sign-in";
-import { DEMO_CARETAKER, DEMO_FAMILY, DEMO_PASSWORD } from "@/lib/demo";
+import { DEMO_CARETAKER, DEMO_FAMILY } from "@/lib/demo";
 
 export const metadata: Metadata = {
   title: { absolute: "Tend — grave tending between visits" },
@@ -86,11 +86,10 @@ export default function HomePage() {
           flowers, and a birthday still ahead. These people are fiction.
         </p>
         <p>
-          Family: <strong>{DEMO_FAMILY.email}</strong>. Caretaker: <strong>{DEMO_CARETAKER.email}</strong>. Password for
-          both: <strong>{DEMO_PASSWORD}</strong>.
+          Family: <strong>{DEMO_FAMILY.email}</strong>. Caretaker: <strong>{DEMO_CARETAKER.email}</strong>.
         </p>
         <DemoSignIn />
-        <p className="fine">Try the demo opens the family home. The other button opens the caretaker&apos;s list. No extra password to type.</p>
+        <p className="fine">Try the demo opens the family home. The other button opens the caretaker&apos;s list.</p>
       </section>
     </>
   );

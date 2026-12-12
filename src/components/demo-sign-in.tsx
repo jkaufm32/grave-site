@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DEMO_CARETAKER, DEMO_FAMILY, DEMO_PASSWORD } from "@/lib/demo";
 import { send } from "@/ui/api";
 
 export function DemoSignIn() {
@@ -10,11 +9,11 @@ export function DemoSignIn() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState("");
 
-  async function enter(email: string, next: string) {
+  async function enter(which: "family" | "caretaker", next: string) {
     setError("");
-    setPending(email);
+    setPending(which);
     try {
-      await send("/api/auth/login", "POST", { email, password: DEMO_PASSWORD });
+      await send("/api/auth/demo", "POST", { as: which });
       router.push(next);
       router.refresh();
     } catch (caught) {
@@ -25,14 +24,14 @@ export function DemoSignIn() {
 
   return (
     <div className="demo-actions">
-      <button className="button" type="button" disabled={pending !== ""} onClick={() => void enter(DEMO_FAMILY.email, "/account")}>
+      <button className="button" type="button" disabled={pending !== ""} onClick={() => void enter("family", "/account")}>
         Try the demo
       </button>
       <button
         className="button secondary"
         type="button"
         disabled={pending !== ""}
-        onClick={() => void enter(DEMO_CARETAKER.email, "/work")}
+        onClick={() => void enter("caretaker", "/work")}
       >
         Sign in as the caretaker
       </button>

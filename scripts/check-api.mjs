@@ -33,13 +33,22 @@ async function api(path, { method = "GET", body, cookie = "", origin = method !=
   return { status: response.status, data, cookie: cookieHeader(response) || cookie };
 }
 
-async function login(email) {
+const SAMPLE_PASSWORD = "example-pass-1";
+
+async function login(email, password = SAMPLE_PASSWORD) {
   const result = await api("/api/auth/login", {
     method: "POST",
-    body: { email, password: "tend-demo" },
+    body: { email, password },
   });
   assert(result.status === 200, `login ${email} failed: ${result.status} ${JSON.stringify(result.data)}`);
   assert(result.cookie.includes("tend_session="), "login did not set a session cookie");
+  return result;
+}
+
+async function enterDemo(as) {
+  const result = await api("/api/auth/demo", { method: "POST", body: { as } });
+  assert(result.status === 200, `demo ${as} failed: ${result.status} ${JSON.stringify(result.data)}`);
+  assert(result.cookie.includes("tend_session="), "demo did not set a session cookie");
   return result;
 }
 
@@ -69,16 +78,17 @@ async function main() {
 
   const page = await fetch(base + "/");
   const html = await page.text();
-  assert(html.includes("tend-demo"), "demo password is not on the home page");
+  assert(html.includes("Try the demo") && html.includes("Sign in as the caretaker"), "demo buttons are not obvious");
   assert(html.includes("family@example.com") && html.includes("caretaker@example.com"), "demo emails are not obvious");
+  assert(!/password for both/i.test(html), "the home page must not publish a sample password");
 
   const demo = await api("/api/demo");
-  assert(demo.data.password === "tend-demo", "demo payload missing password");
+  assert(demo.data.password === undefined, "demo payload must not include a password");
   assert(demo.data.family.email === "family@example.com", "demo family email");
 
   const blocked = await api("/api/auth/login", {
     method: "POST",
-    body: { email: "family@example.com", password: "tend-demo" },
+    body: { email: "family@example.com", password: "incorrect-password" },
     origin: false,
   });
   assert(blocked.status === 403, `cross-site login should be blocked, got ${blocked.status}`);
@@ -92,7 +102,24 @@ async function main() {
   const anon = await api("/api/family");
   assert(anon.status === 401, "family profile requires sign-in");
 
-  const familyLogin = await login("family@example.com");
+  const passwordLogin = await api("/api/auth/login", {
+    method: "POST",
+    body: { email: "family@example.com", password: "incorrect-password" },
+  });
+  assert(passwordLogin.status === 401, "sample family must not accept a password");
+
+  const caretakerSignup = await api("/api/auth/signup", {
+    method: "POST",
+    body: {
+      email: `caretaker.${Date.now()}@example.com`,
+      password: SAMPLE_PASSWORD,
+      role: "caretaker",
+      name: "Not a caretaker",
+    },
+  });
+  assert(caretakerSignup.status === 403, `caretaker signup should be refused, got ${caretakerSignup.status}`);
+
+  const familyLogin = await enterDemo("family");
   const familyCookie = familyLogin.cookie;
   assert(familyLogin.data.account.role === "family", "family role");
   assert(familyLogin.data.account.family.connection === "Grandchildren", "connection missing");
@@ -125,7 +152,7 @@ async function main() {
   const familyQueue = await api("/api/caretaker/queue", { cookie: familyCookie });
   assert(familyQueue.status === 403, "family must not open the caretaker queue");
 
-  const caretakerLogin = await login("caretaker@example.com");
+  const caretakerLogin = await enterDemo("caretaker");
   const caretakerCookie = caretakerLogin.cookie;
   assert(caretakerLogin.data.account.role === "caretaker" && caretakerLogin.data.account.family === null, "caretaker shape");
   const caretakerFamily = await api("/api/family", { cookie: caretakerCookie });
@@ -147,7 +174,7 @@ async function main() {
     method: "POST",
     body: {
       email,
-      password: "tend-demo",
+      password: SAMPLE_PASSWORD,
       role: "family",
       name: "The Example Family",
       phone,
@@ -158,7 +185,7 @@ async function main() {
   const newCookie = signup.cookie;
   const duplicate = await api("/api/auth/signup", {
     method: "POST",
-    body: { email, password: "tend-demo", role: "family", name: "The Example Family" },
+    body: { email, password: SAMPLE_PASSWORD, role: "family", name: "The Example Family" },
   });
   assert(duplicate.status === 409, "duplicate signup");
 
