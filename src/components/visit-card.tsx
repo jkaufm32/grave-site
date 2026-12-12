@@ -1,23 +1,36 @@
 import type { Visit } from "@/lib/types";
-import { cadenceClass, cadenceLabel, formatDay, statusLabel, taskItems, todayISO } from "@/ui/format";
+import { cadenceLabel, formatDay, statusLabel, taskItems, todayISO } from "@/ui/format";
 
-export function VisitCard({ visit, href, showFamily = false }: { visit: Visit; href: string; showFamily?: boolean }) {
+export function VisitCard({
+  visit,
+  href,
+  showFamily = false,
+  showDate = true,
+}: {
+  visit: Visit;
+  href: string;
+  showFamily?: boolean;
+  showDate?: boolean;
+}) {
   const tasks = taskItems(visit);
   const past = visit.status !== "done" && visit.visitOn < todayISO();
+  const detail = [
+    showDate ? formatDay(visit.visitOn) : null,
+    cadenceLabel(visit),
+    tasks.length > 0 ? tasks.join(", ") : "A visit",
+    statusLabel(visit.status),
+    past ? "Past the day" : null,
+  ]
+    .filter((part) => part != null && part !== "")
+    .join(" · ");
+
   return (
-    <a className="card" href={href}>
-      <div className="row-top">
-        <p className={`kicker ${cadenceClass(visit.cadence)}`}>{cadenceLabel(visit)}</p>
-        <span>
-          <span className={`status ${visit.status}`}>{statusLabel(visit.status)}</span>
-          {past ? <span className="status overdue">Past the day</span> : null}
-        </span>
-      </div>
-      <h3>{visit.person.name}</h3>
-      <p className="meta">{formatDay(visit.visitOn)}</p>
-      <p className="meta">{tasks.length > 0 ? tasks.join(" · ") : "A visit"}</p>
+    <a className="entry" href={href}>
+      <p className="name">{visit.person.name}</p>
+      {visit.person.remembrance ? <p className="remembrance">{visit.person.remembrance}</p> : null}
+      <p className="entry-meta">{detail}</p>
       {showFamily ? (
-        <p className="meta">
+        <p className="entry-meta">
           {visit.family.name}
           {visit.family.connection ? `, ${visit.family.connection.toLowerCase()}` : ""}
         </p>

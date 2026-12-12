@@ -28,34 +28,30 @@ export default async function WorkPage() {
 
   return (
     <div className="page">
-      <div className="narrow">
-        <p className="sample">Work list</p>
+      <header className="intro">
+        <p className="label">Work list</p>
         <h1>Work by day</h1>
-        <p>Open a visit, confirm the day, and leave a note when it is done. Weekly, monthly, and occasion work are labeled on each card.</p>
-      </div>
-      <ul className="legend">
-        <li>
-          <span className="kicker weekly">Weekly</span> a standing clean
-        </li>
-        <li>
-          <span className="kicker monthly">Monthly</span> flowers or a check
-        </li>
-        <li>
-          <span className="kicker occasion">Occasion</span> a birthday, holiday, or chosen day
-        </li>
-      </ul>
+        <p>Open a visit, confirm the day, and leave a note when it is done.</p>
+        <p className="quiet">
+          Weekly is a standing clean. Monthly is flowers or a check. An occasion is a birthday, a holiday, or a chosen
+          day.
+        </p>
+      </header>
+      <hr className="brass" />
       {groups.length === 0 ? <p>Nothing is waiting.</p> : null}
       {groups.map((group) => (
         <section className="day-group" key={group.date} aria-label={formatDay(group.date)}>
           <h2>{formatDay(group.date)}</h2>
           {group.visits.map((visit) => (
-            <VisitCard key={visit.id} visit={visit} href={`/work/${visit.id}`} showFamily />
+            <VisitCard key={visit.id} visit={visit} href={`/work/${visit.id}`} showFamily showDate={false} />
           ))}
         </section>
       ))}
       {done.length > 0 ? (
-        <section>
-          <h2>Finished</h2>
+        <section className="band" aria-labelledby="done-title">
+          <h2 className="label" id="done-title">
+            Finished
+          </h2>
           {done.slice(0, 8).map((visit) => (
             <VisitCard key={visit.id} visit={visit} href={`/work/${visit.id}`} showFamily />
           ))}
