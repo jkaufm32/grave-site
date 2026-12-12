@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { DemoSignIn } from "@/components/demo-sign-in";
-import { DEMO_CARETAKER, DEMO_FAMILY } from "@/lib/demo";
+import { DEMO_CARETAKER, DEMO_FAMILY, DEMO_PEOPLE } from "@/lib/demo";
 
 export const metadata: Metadata = {
   title: { absolute: "Tend — grave tending between visits" },
@@ -10,9 +10,9 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <svg className="mark" width="88" height="56" viewBox="0 0 88 56" aria-hidden="true">
-          <rect x="22" y="8" width="44" height="26" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <line x1="6" y1="42" x2="82" y2="42" stroke="currentColor" strokeWidth="1.5" />
+        <svg className="mark" width="72" height="48" viewBox="0 0 72 48" aria-hidden="true">
+          <path d="M10 40 V22 C10 8 62 8 62 22 V40" fill="none" stroke="currentColor" strokeWidth="1.25" />
+          <path d="M4 40 H68" fill="none" stroke="currentColor" strokeWidth="1.25" />
         </svg>
         <h1>Grave tending, between visits.</h1>
         <hr className="rule" />
@@ -81,9 +81,14 @@ export default function HomePage() {
       <section className="demo-panel" aria-labelledby="demo-title">
         <p className="kicker">Sample week</p>
         <h2 id="demo-title">Look through the work</h2>
+        <p className="remembered-names">
+          {DEMO_PEOPLE.map((person) => (
+            <span key={person.id}>{person.name}</span>
+          ))}
+        </p>
         <p>
-          {DEMO_FAMILY.name} remembers Evelyn Hart and Arthur Hart. The week has a weekly clean, a monthly visit with
-          flowers, and a birthday still ahead. These people are fiction.
+          {DEMO_FAMILY.name} remembers {DEMO_PEOPLE.map((person) => person.name).join(" and ")}. The week has a weekly
+          clean, a monthly visit with flowers, and a birthday still ahead. These people are fiction.
         </p>
         <p>
           Family: <strong>{DEMO_FAMILY.email}</strong>. Caretaker: <strong>{DEMO_CARETAKER.email}</strong>.
