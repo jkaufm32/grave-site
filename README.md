@@ -15,6 +15,20 @@ Fictional accounts. Not real people.
 
 The same facts are on the home page and at `GET /api/demo`.
 
+## Click the demo
+
+1. Open the site. The home page explains weekly, monthly, and occasion visits.
+2. Choose **Try the demo**. That signs you in as `family@example.com` (The Hart Family). You do not have to type the password.
+3. The home shows Evelyn Hart and Arthur Hart, a weekly clean, a monthly flower visit, and Evelyn's birthday.
+4. Open a visit to see requested, scheduled, or done.
+5. Sign out.
+6. Choose **Sign in as the caretaker**. The list is the same week, grouped by day.
+7. Open the birthday visit and choose **Put this day on the schedule**.
+8. Open the weekly clean, write a note, and choose **Mark this visit done**. The next weekly day is added.
+9. Sign in as the family again. The finished visit shows the caretaker's note.
+
+Accounts you create yourself are separate from the sample week. The sample names, cemetery, and phone number are fiction.
+
 Seeded records:
 
 - Family profile: The Hart Family, phone `(555) 010-0142`, email `family@example.com`, connection `Grandchildren`.

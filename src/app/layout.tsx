@@ -1,14 +1,35 @@
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import "@fontsource/fraunces/latin-400.css";
+import "@fontsource/fraunces/latin-400-italic.css";
+import "@fontsource/fraunces/latin-500.css";
+import "@fontsource/source-sans-3/latin-400.css";
+import "@fontsource/source-sans-3/latin-600.css";
+import { Shell } from "@/components/shell";
+import { currentSession } from "@/ui/session";
+import "./globals.css";
 
-export const metadata = {
-  title: "Tend",
-  description: "Accounts and visit requests for families and a caretaker.",
+export const metadata: Metadata = {
+  title: { default: "Tend", template: "%s · Tend" },
+  description:
+    "Grave tending between family visits. A weekly or monthly arrangement, or a day you choose: a birthday, an anniversary, a holiday, Memorial Day.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const viewport: Viewport = {
+  themeColor: "#f3eee6",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const session = await currentSession();
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: "#f4f0e8", color: "#221e19" }}>{children}</body>
+      <body>
+        <Shell account={session?.account ?? null}>{children}</Shell>
+      </body>
     </html>
   );
 }
