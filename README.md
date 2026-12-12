@@ -67,7 +67,7 @@ Sign-in sets an httpOnly cookie named `tend_session`. The token is not in the JS
 
 Dates are `YYYY-MM-DD`. Timestamps are ISO-8601. Booleans are JSON booleans, not strings. Errors are `{ "error": "message" }`.
 
-A family only sees its own profile, people, and visits. The caretaker sees every open visit on the queue, can schedule a requested visit, and can mark a visit done with a note. Marking a weekly or monthly visit done saves that visit as `done` and adds the next one as `scheduled`. A one-time visit or a special occasion does not repeat.
+A family only sees its own profile, people, and visits. The sample caretaker sees that same Hart family week, can schedule a requested visit, and can mark a visit done with a note. Accounts people create stay with that family. Marking a weekly or monthly visit done saves that visit as `done` and adds the next one as `scheduled`. A one-time visit or a special occasion does not repeat.
 
 `GET /api/people` is family-only. The caretaker reads people from the visit objects on the queue.
 

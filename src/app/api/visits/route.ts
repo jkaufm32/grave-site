@@ -1,4 +1,5 @@
 import { requireAccount, requireFamily } from "@/lib/auth";
+import { DEMO_FAMILY } from "@/lib/demo";
 import { HttpError } from "@/lib/errors";
 import { handle, json, mutation, readJson } from "@/lib/http";
 import { getPerson, insertVisit, listVisits } from "@/lib/records";
@@ -11,7 +12,7 @@ export function GET(request: Request) {
   return handle(async () => {
     const session = await requireAccount(request);
     const status = parseStatusFilter(new URL(request.url).searchParams.get("status"));
-    const familyId = session.account.role === "family" ? session.account.family?.id : undefined;
+    const familyId = session.account.role === "family" ? session.account.family?.id : DEMO_FAMILY.familyId;
     if (session.account.role === "family" && !familyId) throw new HttpError(403, "A family account is required");
     const visits = await listVisits({ familyId, status });
     return json({ visits });

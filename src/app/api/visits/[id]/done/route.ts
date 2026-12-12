@@ -1,4 +1,5 @@
 import { requireCaretaker } from "@/lib/auth";
+import { DEMO_FAMILY } from "@/lib/demo";
 import { HttpError } from "@/lib/errors";
 import { json, mutation, readJson } from "@/lib/http";
 import { markVisitDone } from "@/lib/records";
@@ -20,7 +21,7 @@ export function POST(request: Request, context: Context) {
       throw new HttpError(404, "Visit not found");
     }
     const { note } = parseDone(await readJson(request));
-    const result = await markVisitDone(visitId, note);
+    const result = await markVisitDone(visitId, note, DEMO_FAMILY.familyId);
     return json(result);
   });
 }

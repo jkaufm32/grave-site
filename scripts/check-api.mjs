@@ -235,14 +235,41 @@ async function main() {
   });
   assert(familyDone.status === 403, "family must not mark done");
 
-  const scheduled = await api(`/api/visits/${createdVisit.data.visit.id}`, {
+  const queueAfter = await api("/api/caretaker/queue", { cookie: caretakerCookie });
+  const queuedAfter = queueAfter.data.days.flatMap((day) => day.visits.map((visit) => visit.id));
+  assert(!queuedAfter.includes(createdVisit.data.visit.id), "caretaker must not see another family's visit");
+
+  const hiddenSchedule = await api(`/api/visits/${createdVisit.data.visit.id}`, {
+    method: "PATCH",
+    cookie: caretakerCookie,
+    body: { status: "scheduled" },
+  });
+  assert(hiddenSchedule.status === 404, "caretaker must not schedule another family's visit");
+  const hiddenDone = await api(`/api/visits/${createdVisit.data.visit.id}/done`, {
+    method: "POST",
+    cookie: caretakerCookie,
+    body: { note: "Stone swept and the flag set." },
+  });
+  assert(hiddenDone.status === 404, "caretaker must not finish another family's visit");
+
+  const sampleVisit = await api("/api/visits", {
+    method: "POST",
+    cookie: familyCookie,
+    body: {
+      personId: evelyn.id,
+      cadence: "weekly",
+      visitOn: "2026-12-18",
+      tasks: { cleanStone: true },
+    },
+  });
+  assert(sampleVisit.status === 201, "sample family can request a visit");
+  const scheduled = await api(`/api/visits/${sampleVisit.data.visit.id}`, {
     method: "PATCH",
     cookie: caretakerCookie,
     body: { status: "scheduled" },
   });
   assert(scheduled.status === 200 && scheduled.data.visit.status === "scheduled", "caretaker schedule");
-
-  const done = await api(`/api/visits/${createdVisit.data.visit.id}/done`, {
+  const done = await api(`/api/visits/${sampleVisit.data.visit.id}/done`, {
     method: "POST",
     cookie: caretakerCookie,
     body: { note: "Stone swept and the flag set." },
@@ -251,15 +278,16 @@ async function main() {
   assert(done.data.visit.status === "done", "status done");
   assert(done.data.visit.caretakerNote === "Stone swept and the flag set.", "caretaker note");
   assert(done.data.nextVisit?.cadence === "weekly", "weekly visit should schedule the next one");
-  assert(done.data.nextVisit.visitOn === "2026-12-23", `next weekly date was ${done.data.nextVisit?.visitOn}`);
+  assert(done.data.nextVisit.visitOn === "2026-12-25", `next weekly date was ${done.data.nextVisit?.visitOn}`);
   assert(done.data.nextVisit.status === "scheduled", "next visit should be scheduled");
-
-  const again = await api(`/api/visits/${createdVisit.data.visit.id}/done`, {
+  const again = await api(`/api/visits/${sampleVisit.data.visit.id}/done`, {
     method: "POST",
     cookie: caretakerCookie,
     body: { note: "Already finished." },
   });
   assert(again.status === 409, "marking done twice");
+  await api(`/api/visits/${sampleVisit.data.visit.id}`, { method: "DELETE", cookie: familyCookie });
+  await api(`/api/visits/${done.data.nextVisit.id}`, { method: "DELETE", cookie: familyCookie });
 
   const special = await api("/api/visits", {
     method: "POST",
@@ -273,12 +301,31 @@ async function main() {
     },
   });
   assert(special.status === 201 && special.data.visit.visitOn === "2026-12-30", "occasion visitOn");
-  const specialDone = await api(`/api/visits/${special.data.visit.id}/done`, {
+  const hiddenSpecial = await api(`/api/visits/${special.data.visit.id}/done`, {
     method: "POST",
     cookie: caretakerCookie,
     body: { note: "Flowers left for the winter visit." },
   });
-  assert(specialDone.data.nextVisit === null, "a special occasion does not repeat");
+  assert(hiddenSpecial.status === 404, "caretaker must not finish another family's occasion");
+
+  const sampleSpecial = await api("/api/visits", {
+    method: "POST",
+    cookie: familyCookie,
+    body: {
+      personId: evelyn.id,
+      cadence: "special_occasion",
+      occasion: "Winter visit",
+      occasionDate: "2026-12-30",
+      tasks: { flowers: true },
+    },
+  });
+  const specialDone = await api(`/api/visits/${sampleSpecial.data.visit.id}/done`, {
+    method: "POST",
+    cookie: caretakerCookie,
+    body: { note: "Flowers left for the winter visit." },
+  });
+  assert(specialDone.status === 200 && specialDone.data.nextVisit === null, "a special occasion does not repeat");
+  await api(`/api/visits/${sampleSpecial.data.visit.id}`, { method: "DELETE", cookie: familyCookie });
 
   const blockedDelete = await api(`/api/people/${createdPerson.data.person.id}`, {
     method: "DELETE",

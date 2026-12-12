@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { DEMO_FAMILY } from "@/lib/demo";
 import { getVisit } from "@/lib/records";
 import { VisitActions } from "@/components/visit-actions";
 import { cadenceClass, cadenceLabel, formatDay, isUuid, statusLabel, taskItems } from "@/ui/format";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function WorkVisitPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const visit = await getVisit(id);
+  const visit = await getVisit(id, DEMO_FAMILY.familyId);
   if (!visit) notFound();
   const tasks = taskItems(visit);
   const family = visit.family.connection

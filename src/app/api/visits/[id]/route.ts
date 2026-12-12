@@ -1,4 +1,5 @@
 import { requireAccount } from "@/lib/auth";
+import { DEMO_FAMILY } from "@/lib/demo";
 import { HttpError } from "@/lib/errors";
 import { handle, json, mutation, readJson } from "@/lib/http";
 import { deleteVisit, getPerson, getVisit, scheduleVisit, updateVisit } from "@/lib/records";
@@ -28,7 +29,7 @@ export function GET(request: Request, context: Context) {
     const visit =
       session.account.role === "family"
         ? await getVisit(id, session.account.family?.id)
-        : await getVisit(id);
+        : await getVisit(id, DEMO_FAMILY.familyId);
     if (!visit) throw new HttpError(404, "Visit not found");
     return json({ visit });
   });
@@ -41,7 +42,7 @@ export function PATCH(request: Request, context: Context) {
     const session = await requireAccount(request);
     if (session.account.role === "caretaker") {
       parseSchedule(body);
-      const visit = await scheduleVisit(id);
+      const visit = await scheduleVisit(id, DEMO_FAMILY.familyId);
       return json({ visit });
     }
     if (session.account.role !== "family" || !session.account.family) {

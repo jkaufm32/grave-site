@@ -361,19 +361,19 @@ export async function deleteVisit(id: string, familyId: string): Promise<void> {
   if (rows.length === 0) throw new HttpError(404, "Visit not found");
 }
 
-export async function scheduleVisit(id: string): Promise<Visit> {
+export async function scheduleVisit(id: string, familyId: string): Promise<Visit> {
   const row = await one<{ id: string }>(
     sql,
-    `update visits set status = 'scheduled' where id = $1 and status = 'requested' returning id`,
-    [id],
+    `update visits set status = 'scheduled' where id = $1 and family_id = $2 and status = 'requested' returning id`,
+    [id, familyId],
   );
   if (!row) {
-    const existing = await getVisit(id);
+    const existing = await getVisit(id, familyId);
     if (!existing) throw new HttpError(404, "Visit not found");
     if (existing.status === "done") throw new HttpError(409, "This visit is already done");
     return existing;
   }
-  const visit = await getVisit(id);
+  const visit = await getVisit(id, familyId);
   if (!visit) throw new HttpError(404, "Visit not found");
   return visit;
 }
@@ -395,9 +395,17 @@ type LockedVisit = {
   status: VisitStatus;
 };
 
-export async function markVisitDone(id: string, note: string): Promise<{ visit: Visit; nextVisit: Visit | null }> {
+export async function markVisitDone(
+  id: string,
+  note: string,
+  familyId: string,
+): Promise<{ visit: Visit; nextVisit: Visit | null }> {
   return withTransaction(async (query) => {
-    const locked = await one<LockedVisit>(query, `select * from visits where id = $1 for update`, [id]);
+    const locked = await one<LockedVisit>(
+      query,
+      `select * from visits where id = $1 and family_id = $2 for update`,
+      [id, familyId],
+    );
     if (!locked) throw new HttpError(404, "Visit not found");
     if (locked.status === "done") throw new HttpError(409, "This visit is already done");
     await query(

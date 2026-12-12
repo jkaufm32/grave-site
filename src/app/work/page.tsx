@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEMO_FAMILY } from "@/lib/demo";
 import { listVisits } from "@/lib/records";
 import type { Visit } from "@/lib/types";
 import { VisitCard } from "@/components/visit-card";
@@ -19,7 +20,10 @@ function groupByDate(visits: Visit[]): { date: string; visits: Visit[] }[] {
 }
 
 export default async function WorkPage() {
-  const [open, done] = await Promise.all([listVisits({ openOnly: true }), listVisits({ status: "done" })]);
+  const [open, done] = await Promise.all([
+    listVisits({ openOnly: true, familyId: DEMO_FAMILY.familyId }),
+    listVisits({ status: "done", familyId: DEMO_FAMILY.familyId }),
+  ]);
   const groups = groupByDate(open);
 
   return (
