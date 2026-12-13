@@ -24,7 +24,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
     <div className="page">
       <div className="narrow">
         <p className="kicker">Remembered</p>
-        <h1>{person.name}</h1>
+        <h1 className="name display">{person.name}</h1>
         {person.remembrance ? <p className="remembrance">{person.remembrance}</p> : null}
       </div>
       <div className="home-grid">

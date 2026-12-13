@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DEMO_FAMILY } from "@/lib/demo";
 import { listVisits } from "@/lib/records";
-import type { Visit } from "@/lib/types";
+import type { Person, Visit } from "@/lib/types";
 import { VisitCard } from "@/components/visit-card";
 import { formatDay } from "@/ui/format";
 
@@ -25,37 +25,53 @@ export default async function WorkPage() {
     listVisits({ status: "done", familyId: DEMO_FAMILY.familyId }),
   ]);
   const groups = groupByDate(open);
+  const people: Person[] = [];
+  const seen = new Set<string>();
+  for (const visit of [...open, ...done]) {
+    if (seen.has(visit.person.id)) continue;
+    seen.add(visit.person.id);
+    people.push(visit.person);
+  }
 
   return (
-    <div className="page">
-      <div className="narrow">
-        <p className="sample">Work list</p>
+    <div className="page work">
+      <header className="intro">
+        <p className="label">Work list</p>
         <h1>Work by day</h1>
-        <p>Open a visit, confirm the day, and leave a note when it is done. Weekly, monthly, and occasion work are labeled on each card.</p>
-      </div>
-      <ul className="legend">
-        <li>
-          <span className="kicker weekly">Weekly</span> a standing clean
-        </li>
-        <li>
-          <span className="kicker monthly">Monthly</span> flowers or a check
-        </li>
-        <li>
-          <span className="kicker occasion">Occasion</span> a birthday, holiday, or chosen day
-        </li>
-      </ul>
-      {groups.length === 0 ? <p>Nothing is waiting.</p> : null}
-      {groups.map((group) => (
-        <section className="day-group" key={group.date} aria-label={formatDay(group.date)}>
-          <h2>{formatDay(group.date)}</h2>
-          {group.visits.map((visit) => (
-            <VisitCard key={visit.id} visit={visit} href={`/work/${visit.id}`} showFamily />
+        <p>Open a visit, confirm the day, and leave a note when it is done.</p>
+      </header>
+      <hr className="brass" />
+      {people.length > 0 ? (
+        <ul className="once">
+          {people.map((person) => (
+            <li key={person.id}>
+              {person.remembrance ? (
+                <>
+                  <span className="once-name">{person.name}.</span> {person.remembrance}
+                </>
+              ) : (
+                <span className="once-name">{person.name}</span>
+              )}
+            </li>
           ))}
-        </section>
-      ))}
+        </ul>
+      ) : null}
+      <div className="days">
+        {groups.length === 0 ? <p>Nothing is waiting.</p> : null}
+        {groups.map((group) => (
+          <section className="day-group" key={group.date} aria-label={formatDay(group.date)}>
+            <h2>{formatDay(group.date)}</h2>
+            {group.visits.map((visit) => (
+              <VisitCard key={visit.id} visit={visit} href={`/work/${visit.id}`} showFamily showDate={false} />
+            ))}
+          </section>
+        ))}
+      </div>
       {done.length > 0 ? (
-        <section>
-          <h2>Finished</h2>
+        <section className="band" aria-labelledby="done-title">
+          <h2 className="label" id="done-title">
+            Finished
+          </h2>
           {done.slice(0, 8).map((visit) => (
             <VisitCard key={visit.id} visit={visit} href={`/work/${visit.id}`} showFamily />
           ))}

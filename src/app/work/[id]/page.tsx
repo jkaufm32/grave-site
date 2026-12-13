@@ -22,7 +22,7 @@ export default async function WorkVisitPage({ params }: { params: Promise<{ id: 
   return (
     <div className="page narrow">
       <p className={`kicker ${cadenceClass(visit.cadence)}`}>{cadenceLabel(visit)}</p>
-      <h1>{visit.person.name}</h1>
+      <h1 className="name">{visit.person.name}</h1>
       <p>
         <span className={`status ${visit.status}`}>{statusLabel(visit.status)}</span>
       </p>

@@ -18,6 +18,8 @@ export default async function NewRequestPage({
   const people = await listPeople(session.account.family.id);
   const query = await searchParams;
   const requested = Array.isArray(query.person) ? query.person[0] : query.person;
+  const asked = Array.isArray(query.ask) ? query.ask[0] : query.ask;
+  const ask = asked === "flowers" || asked === "photo" || asked === "concern" ? asked : "";
   const selected = people.some((person) => person.id === requested) ? (requested as string) : (people[0]?.id ?? "");
 
   return (
@@ -29,7 +31,7 @@ export default async function NewRequestPage({
           Add a person first. <a href="/account/people/new">Add someone</a>
         </p>
       ) : (
-        <RequestForm people={people.map((person) => ({ id: person.id, name: person.name }))} selectedId={selected} />
+        <RequestForm people={people.map((person) => ({ id: person.id, name: person.name }))} selectedId={selected} ask={ask} />
       )}
     </div>
   );

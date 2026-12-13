@@ -10,8 +10,9 @@ export default function LoginPage() {
     <div className="page narrow">
       <h1>Sign in</h1>
       <LoginForm />
-      <section className="demo-panel" aria-labelledby="demo-title">
-        <p className="kicker">Sample week</p>
+      <hr className="brass" />
+      <section aria-labelledby="demo-title">
+        <p className="label">Sample week</p>
         <h2 id="demo-title">Look through the work</h2>
         <p>
           {DEMO_FAMILY.name} is the family. {DEMO_CARETAKER.name} keeps the list. Evelyn Hart and Arthur Hart, a weekly
