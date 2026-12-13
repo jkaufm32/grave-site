@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { StoneCompare } from "@/components/stone-compare";
 import { listPeople, listVisits } from "@/lib/records";
 import type { Person, Visit } from "@/lib/types";
 import { formatDayParts, taskItems } from "@/ui/format";
@@ -24,6 +23,16 @@ function visitTitle(visit: Visit): string {
   if (visit.tasks.flowers) return "Flowers";
   if (visit.tasks.photo) return "A photograph";
   return "A visit";
+}
+
+const VISIT_PHOTO: Record<string, string> = {
+  "12121212-1212-4121-8121-121212121212": "/dusk-plot.jpg",
+  "13131313-1313-4131-8131-131313131313": "/dusk-plot-flowers.jpg",
+  "14141414-1414-4141-8141-141414141414": "/dusk-plot-close.jpg",
+};
+
+function visitPhoto(visit: Visit): string {
+  return VISIT_PHOTO[visit.id] ?? "/dusk-plot.jpg";
 }
 
 function visitDetail(visit: Visit): string {
@@ -74,7 +83,7 @@ export default async function AccountPage({
 function Memorial({ person, people, visits }: { person: Person; people: Person[]; visits: Visit[] }) {
   const open = visits.filter((visit) => visit.status !== "done").sort((a, b) => a.visitOn.localeCompare(b.visitOn));
   const active = open[0];
-  const timeline = [...visits].sort((a, b) => b.visitOn.localeCompare(a.visitOn));
+  const timeline = visits.filter((visit) => visit.status === "done").sort((a, b) => b.visitOn.localeCompare(a.visitOn));
   const ask = `/account/requests/new?person=${person.id}`;
 
   return (
@@ -96,8 +105,26 @@ function Memorial({ person, people, visits }: { person: Person; people: Person[]
       <article className="memorial">
         <h1>{person.name}</h1>
         {person.cemetery ? <p className="cemetery">{person.cemetery}</p> : null}
-        <StoneCompare />
-        <p className="fine">Before the visit, and after.</p>
+        <div className="stone-pair">
+          <figure>
+            <img
+              src="/dusk-plot-before.jpg"
+              alt="The same stone before the visit, with leaves at the base."
+              width={1152}
+              height={864}
+            />
+            <figcaption>Before</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/dusk-plot.jpg"
+              alt="The stone after the leaves were cleared."
+              width={1152}
+              height={864}
+            />
+            <figcaption className="after">After</figcaption>
+          </figure>
+        </div>
         {active ? (
           <section className="active-plan" aria-labelledby="plan-title">
             <p className="kicker">Active</p>
@@ -128,13 +155,13 @@ function Memorial({ person, people, visits }: { person: Person; people: Person[]
           </div>
         </section>
         <section className="timeline-block" aria-labelledby="visits-title">
-          <h2 id="visits-title">Visits</h2>
-          {timeline.length === 0 ? <p>Nothing is on the list yet.</p> : null}
+          <h2 id="visits-title">Finished</h2>
+          {timeline.length === 0 ? <p>Nothing is finished yet.</p> : null}
           <ol className="timeline">
             {timeline.map((visit) => (
               <li key={visit.id}>
                 <a href={`/account/visits/${visit.id}`}>
-                  <img src="/dusk-plot.jpg" alt="" width={120} height={90} />
+                  <img src={visitPhoto(visit)} alt="" width={120} height={90} />
                   <span className="timeline-copy">
                     <span className="timeline-date">{shortDay(visit.visitOn)}</span>
                     <strong>{visitTitle(visit)}</strong>

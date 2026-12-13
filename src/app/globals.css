@@ -586,40 +586,30 @@ textarea { min-height: 8rem; resize: vertical; }
   font-weight: 400;
   color: var(--stone-soft);
 }
-.stone-compare { position: relative; }
-.stone-compare img {
+.stone-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin: 0 0 0.9rem;
+}
+.stone-pair figure { margin: 0; }
+.stone-pair img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  object-position: center 60%;
+  object-position: center 58%;
 }
-.stone-toggle {
-  position: absolute;
-  left: 50%;
-  bottom: 0.7rem;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 0.35rem;
-}
-.stone-toggle button {
-  min-height: 36px;
-  padding: 0.2rem 0.7rem;
-  border: 1px solid rgba(234, 223, 206, 0.45);
-  background: rgba(16, 24, 21, 0.72);
-  color: var(--stone);
-  font: 600 0.72rem/1 var(--sans);
-  letter-spacing: 0.08em;
+.stone-pair figcaption {
+  margin: 0.3rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  cursor: pointer;
+  color: var(--stone-soft);
 }
-.stone-toggle button[aria-pressed="true"] {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--ink);
-}
-.memorial .fine { margin: 0.45rem 0 0.9rem; }
+.stone-pair .after { color: var(--gold); }
 .active-plan {
   border-top: 1px solid var(--line);
   padding: 0.85rem 0 0.2rem;
@@ -664,7 +654,7 @@ textarea { min-height: 8rem; resize: vertical; }
 .timeline { list-style: none; margin: 0; padding: 0; }
 .timeline a {
   display: grid;
-  grid-template-columns: 4.4rem minmax(0, 1fr);
+  grid-template-columns: 5.2rem minmax(0, 1fr);
   gap: 0.7rem;
   align-items: center;
   padding: 0.55rem 0;
@@ -672,7 +662,7 @@ textarea { min-height: 8rem; resize: vertical; }
   text-decoration: none;
   color: inherit;
 }
-.timeline img { width: 4.4rem; height: 3.3rem; object-fit: cover; object-position: center 60%; }
+.timeline img { width: 5.2rem; height: 3.9rem; object-fit: cover; object-position: center 72%; }
 .timeline-copy { display: grid; gap: 0.1rem; min-width: 0; }
 .timeline-date {
   font-size: 0.75rem;
