@@ -8,7 +8,15 @@ import { todayISO } from "@/ui/format";
 
 const OCCASIONS = ["Birthday", "Anniversary", "Holiday", "Memorial Day", "A date the family chooses"];
 
-export function RequestForm({ people, selectedId }: { people: { id: string; name: string }[]; selectedId: string }) {
+export function RequestForm({
+  people,
+  selectedId,
+  ask = "",
+}: {
+  people: { id: string; name: string }[];
+  selectedId: string;
+  ask?: string;
+}) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -117,7 +125,7 @@ export function RequestForm({ people, selectedId }: { people: { id: string; name
           <span>Clean the stone</span>
         </label>
         <label>
-          <input type="checkbox" name="flowers" />
+          <input type="checkbox" name="flowers" defaultChecked={ask === "flowers"} />
           <span>Flowers</span>
         </label>
         <label>
@@ -125,7 +133,7 @@ export function RequestForm({ people, selectedId }: { people: { id: string; name
           <span>A flag</span>
         </label>
         <label>
-          <input type="checkbox" name="photo" />
+          <input type="checkbox" name="photo" defaultChecked={ask === "photo"} />
           <span>A photograph after the visit</span>
         </label>
       </fieldset>
@@ -135,7 +143,14 @@ export function RequestForm({ people, selectedId }: { people: { id: string; name
       </label>
       <label htmlFor="extraNotes">
         <span>Anything else</span>
-        <textarea id="extraNotes" name="extraNotes" maxLength={2000} rows={3} />
+        <textarea
+          id="extraNotes"
+          name="extraNotes"
+          maxLength={2000}
+          rows={3}
+          autoFocus={ask === "concern"}
+          placeholder={ask === "concern" ? "What should the caretaker look at?" : undefined}
+        />
       </label>
       <button className="button" type="submit" disabled={pending}>
         Request this visit

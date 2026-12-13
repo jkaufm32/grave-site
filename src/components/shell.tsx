@@ -1,23 +1,22 @@
 import type { ReactNode } from "react";
 import type { Account } from "@/lib/types";
+import { FamilyBar } from "@/components/family-bar";
 import { SignOut } from "@/components/sign-out";
 
 export function Shell({ children, account }: { children: ReactNode; account: Account | null }) {
+  const family = account?.role === "family";
   return (
     <>
       <a className="skip" href="#content">
         Skip to content
       </a>
-      <div className="wrap">
+      <div className={family ? "wrap has-bar" : "wrap"}>
         <header className="site-header">
           <a className="wordmark" href="/">
             Tend
           </a>
-          {account?.role === "family" ? (
+          {family ? (
             <nav className="nav" aria-label="Family">
-              <p className="signed-in">{account.family?.name || account.name}</p>
-              <a href="/account">People</a>
-              <a href="/account/profile">Profile</a>
               <SignOut />
             </nav>
           ) : null}
@@ -35,10 +34,13 @@ export function Shell({ children, account }: { children: ReactNode; account: Acc
           ) : null}
         </header>
         <main id="content">{children}</main>
-        <footer className="site-footer">
-          <p>Tend keeps the people, the visits, and the notes for the families who use it.</p>
-        </footer>
+        {family ? null : (
+          <footer className="site-footer">
+            <p>Tend keeps the people, the visits, and the notes for the families who use it.</p>
+          </footer>
+        )}
       </div>
+      {family ? <FamilyBar /> : null}
     </>
   );
 }
