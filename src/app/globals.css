@@ -2,7 +2,7 @@
   --night: #101815;
   --night-deep: #0c1210;
   --ledge: #18211c;
-  --line: rgba(228, 199, 138, 0.24);
+  --line: rgba(234, 223, 206, 0.18);
   --stone: #eadfce;
   --stone-soft: #cfc3b0;
   --stone-dim: #a89884;
@@ -11,7 +11,7 @@
   --gold-deep: #c6a15f;
   --ink: var(--night);
   --danger: #f0c2b6;
-  --serif: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+  --serif: "Source Serif 4", "Iowan Old Style", Palatino, Georgia, serif;
   --sans: "Source Sans 3", "Segoe UI", sans-serif;
   color-scheme: dark;
 }
@@ -21,12 +21,7 @@ html { min-height: 100%; background: var(--night-deep); }
 body {
   margin: 0;
   min-height: 100%;
-  background-color: var(--night-deep);
-  background-image:
-    radial-gradient(ellipse 46rem 24rem at 8% -6rem, rgba(228, 190, 120, 0.22), transparent 68%),
-    radial-gradient(ellipse 34rem 20rem at 100% 0, rgba(52, 78, 62, 0.45), transparent 64%),
-    linear-gradient(180deg, #18231c 0%, var(--night) 16rem, var(--night-deep) 42rem);
-  background-repeat: no-repeat;
+  background: var(--night-deep);
   color: var(--stone);
   font-family: var(--sans);
   font-size: 1.0625rem;
@@ -37,7 +32,7 @@ img, svg { max-width: 100%; }
 p { margin: 0 0 0.85rem; }
 h1, h2, h3 {
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--stone);
   overflow-wrap: break-word;
@@ -45,16 +40,16 @@ h1, h2, h3 {
 h1 { font-size: clamp(2.4rem, 5vw, 3.5rem); line-height: 1.02; margin: 0 0 0.8rem; }
 h2 { font-size: 1.85rem; line-height: 1.15; margin: 0 0 0.65rem; }
 h3 { font-size: 1.45rem; line-height: 1.2; margin: 0; }
-a { color: var(--gold); text-underline-offset: 0.16em; }
-a:visited { color: var(--gold); }
-a:hover { color: var(--gold-bright); }
-::selection { background: rgba(228, 199, 138, 0.38); color: var(--ink); }
+a { color: var(--stone); text-underline-offset: 0.16em; }
+a:visited { color: var(--stone); }
+a:hover { color: var(--stone); }
+::selection { background: rgba(234, 223, 206, 0.28); color: var(--ink); }
 
 .skip {
   position: absolute;
   left: 1rem;
   top: -4rem;
-  background: var(--gold);
+  background: var(--stone);
   color: var(--ink);
   padding: 0.55rem 0.8rem;
   z-index: 5;
@@ -63,11 +58,7 @@ a:hover { color: var(--gold-bright); }
 .wrap {
   width: min(76rem, calc(100% - 3rem));
   margin: 0 auto;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
 }
-main { flex: 1; }
 .narrow { max-width: 40rem; }
 .page { padding: 1.6rem 0 1rem; }
 .quiet { color: var(--stone-soft); }
@@ -84,14 +75,14 @@ main { flex: 1; }
 }
 .wordmark {
   font-family: var(--serif);
-  font-weight: 500;
-  font-size: 1.85rem;
-  letter-spacing: -0.03em;
-  color: var(--gold);
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  color: var(--stone);
   text-decoration: none;
   line-height: 1;
 }
-.wordmark:visited, .wordmark:hover { color: var(--gold); text-decoration: none; }
+.wordmark:visited, .wordmark:hover { color: var(--stone); text-decoration: none; }
 .nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1.15rem; align-items: center; }
 .nav a, .text-button {
   min-height: 44px;
@@ -101,7 +92,7 @@ main { flex: 1; }
   font-weight: 600;
   text-decoration: none;
 }
-.nav a:hover, .text-button:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 0.18em; }
+.nav a:hover, .text-button:hover { color: var(--stone); text-decoration: underline; text-underline-offset: 0.18em; }
 .text-button {
   background: none;
   border: 0;
@@ -134,8 +125,8 @@ main { flex: 1; }
   text-wrap: balance;
   margin-bottom: 1.1rem;
 }
-.rule { width: 4.25rem; height: 1px; background: var(--gold); border: 0; margin: 0 0 1.35rem; }
-.mark { color: var(--gold); margin: 0 0 1.35rem; display: block; }
+.rule { width: 4.25rem; height: 1px; background: var(--line); border: 0; margin: 0 0 1.35rem; }
+.mark { color: var(--stone); margin: 0 0 1.35rem; display: block; }
 .lede { font-size: 1.28rem; line-height: 1.5; max-width: 38rem; color: var(--stone-soft); }
 .actions, .demo-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.4rem 0; }
 .band { margin: 3.25rem 0; }
@@ -157,16 +148,59 @@ main { flex: 1; }
 a.button, a.button:visited, button.button { color: var(--ink); }
 .button.secondary, a.button.secondary, a.button.secondary:visited {
   background: transparent;
-  color: var(--gold);
-  border-color: rgba(228, 199, 138, 0.55);
+  color: var(--stone);
+  border-color: rgba(234, 223, 206, 0.4);
 }
 .button:hover { background: var(--gold-bright); border-color: var(--gold-bright); color: var(--ink); }
 .button.secondary:hover, a.button.secondary:hover {
-  background: rgba(228, 199, 138, 0.1);
-  color: var(--gold-bright);
-  border-color: var(--gold);
+  background: rgba(234, 223, 206, 0.08);
+  color: var(--stone);
+  border-color: rgba(234, 223, 206, 0.7);
 }
 .button:disabled { opacity: 0.55; cursor: wait; }
+
+.door {
+  display: grid;
+  gap: 1.35rem;
+  padding-top: 1.25rem;
+}
+.plot { margin: 0; }
+.plot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center 62%;
+}
+.door-main { min-width: 0; }
+h1.spoken {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.28rem;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--stone);
+  margin: 0.2rem 0 0.4rem;
+  max-width: 22em;
+}
+.step {
+  margin: 0 0 1.15rem;
+  max-width: 34rem;
+  color: var(--stone-soft);
+}
+.rhythms { display: grid; gap: 0.95rem; margin: 0 0 1.2rem; }
+.rhythms h2 {
+  font-size: clamp(2.15rem, 8vw, 3.5rem);
+  line-height: 0.92;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.rhythms p { margin: 0.15rem 0 0; color: var(--stone-soft); max-width: 36rem; }
+.door .fine { margin-top: 0.55rem; }
+.door .hint { margin-top: 0.35rem; }
 
 .ways {
   display: grid;
@@ -190,10 +224,10 @@ a.button, a.button:visited, button.button { color: var(--ink); }
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--stone);
   margin: 0 0 0.35rem;
 }
-.kicker.weekly, .kicker.once, .kicker.monthly, .kicker.occasion { color: var(--gold); }
+.kicker.weekly, .kicker.once, .kicker.monthly, .kicker.occasion { color: var(--stone); }
 .legend .kicker,
 .legend .kicker.weekly,
 .legend .kicker.monthly,
@@ -204,7 +238,7 @@ a.button, a.button:visited, button.button { color: var(--ink); }
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--stone);
   margin: 0;
 }
 .plain-list, .steps { margin: 0; padding: 0; list-style: none; max-width: 40rem; }
@@ -220,7 +254,7 @@ a.button, a.button:visited, button.button { color: var(--ink); }
   letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 600;
-  color: var(--gold);
+  color: var(--stone);
 }
 .home-grid { display: grid; gap: 2.4rem; }
 .section-head {
@@ -245,8 +279,8 @@ a.button, a.button:visited, button.button { color: var(--ink); }
   overflow-wrap: anywhere;
 }
 .card + .card { margin-top: 0; }
-.card:hover { border-top-color: var(--gold); }
-.card:hover h3 { color: var(--gold); }
+.card:hover { border-top-color: var(--stone); }
+.card:hover h3 { color: var(--stone); }
 .card h3 { margin: 0.2rem 0 0.35rem; font-size: 2.05rem; }
 .card p:last-child, .meta { margin: 0; }
 .meta { color: var(--stone-soft); }
@@ -261,7 +295,7 @@ a.button, a.button:visited, button.button { color: var(--ink); }
   color: var(--stone-soft);
   background: none;
 }
-.status.scheduled { color: var(--gold); }
+.status.scheduled { color: var(--stone); }
 .status.requested { color: var(--stone-soft); }
 .status.done { color: var(--stone-dim); }
 .status.overdue { color: #e0a36a; margin-left: 0.45rem; }
@@ -298,7 +332,7 @@ a.button, a.button:visited, button.button { color: var(--ink); }
   max-width: 40rem;
 }
 .tasks { margin: 0.25rem 0 0; padding-left: 1.15rem; }
-.note-block { border-left: 2px solid var(--gold); padding: 0.15rem 0 0.15rem 0.9rem; margin: 1rem 0; }
+.note-block { border-left: 2px solid var(--line); padding: 0.15rem 0 0.15rem 0.9rem; margin: 1rem 0; }
 .note-block p:last-child { margin: 0; }
 .split-forms { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
 .panel { background: transparent; border: 1px solid var(--line); padding: 1.1rem 1.15rem 1.2rem; }
@@ -314,7 +348,7 @@ input, textarea, select {
   padding: 0.65rem 0.75rem;
   width: 100%;
   min-height: 48px;
-  accent-color: var(--gold);
+  accent-color: var(--stone);
 }
 textarea { min-height: 8rem; resize: vertical; }
 ::placeholder { color: var(--stone-dim); opacity: 1; }
@@ -336,7 +370,7 @@ textarea { min-height: 8rem; resize: vertical; }
   padding: 0.75rem 0.9rem;
   margin: 0;
 }
-.saved { border-left: 2px solid var(--gold); padding: 0.1rem 0 0.1rem 0.8rem; margin: 0 0 1rem; }
+.saved { border-left: 2px solid var(--stone-dim); padding: 0.1rem 0 0.1rem 0.8rem; margin: 0 0 1rem; }
 .demo-panel {
   background: transparent;
   border-top: 1px solid var(--line);
@@ -348,7 +382,7 @@ textarea { min-height: 8rem; resize: vertical; }
 }
 .demo-panel h2 {
   font-size: 1.25rem;
-  color: var(--gold);
+  color: var(--stone);
   margin: 0;
   letter-spacing: -0.02em;
 }
@@ -367,7 +401,7 @@ textarea { min-height: 8rem; resize: vertical; }
 .family-home h1,
 .daybook-page h1 {
   font-size: clamp(1.85rem, 3vw, 2.45rem);
-  color: var(--gold);
+  color: var(--stone);
   margin-bottom: 0.45rem;
 }
 .family-actions {
@@ -385,7 +419,7 @@ textarea { min-height: 8rem; resize: vertical; }
 .inscription { padding: 2.5rem 0 1.6rem; border-top: 1px solid var(--line); }
 .inscriptions { margin-top: 1.6rem; }
 .inscription-link { display: block; color: inherit; text-decoration: none; }
-.inscription-link:hover h2 { color: var(--gold); }
+.inscription-link:hover h2 { color: var(--stone); }
 .inscription h2 {
   font-size: clamp(3.4rem, 8vw, 6.4rem);
   line-height: 0.9;
@@ -399,7 +433,7 @@ textarea { min-height: 8rem; resize: vertical; }
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--stone);
 }
 .tending { margin-top: 1.45rem; max-width: 40rem; }
 .tending-line {
@@ -413,12 +447,12 @@ textarea { min-height: 8rem; resize: vertical; }
   font-family: var(--serif);
   font-style: italic;
   font-size: 1.3rem;
-  color: var(--gold);
+  color: var(--stone);
   margin-right: 0.55rem;
 }
 .tending-line .status { margin-left: 0.45rem; }
 .tending-line:hover { color: var(--stone); }
-.tending-line:hover .tending-kind { color: var(--gold-bright); }
+.tending-line:hover .tending-kind { color: var(--stone); }
 .tending.finished { margin-top: 0.35rem; }
 .book-intro { max-width: 40rem; }
 .daybook { margin-top: 1.5rem; }
@@ -438,7 +472,7 @@ textarea { min-height: 8rem; resize: vertical; }
   font-size: clamp(1.7rem, 2.5vw, 2.25rem);
   letter-spacing: -0.02em;
   line-height: 1.05;
-  color: var(--gold);
+  color: var(--stone);
 }
 .day-when { margin: 0.35rem 0 0; color: var(--stone-soft); }
 .day-stop { display: block; color: inherit; text-decoration: none; padding: 0.15rem 0 1.1rem; }
@@ -450,7 +484,7 @@ textarea { min-height: 8rem; resize: vertical; }
   margin: 0.1rem 0 0.7rem;
   text-wrap: balance;
 }
-.day-stop:hover h2 { color: var(--gold); }
+.day-stop:hover h2 { color: var(--stone); }
 .day-tasks { list-style: none; margin: 0; padding: 0; }
 .day-tasks li {
   font-family: var(--serif);
@@ -468,7 +502,7 @@ textarea { min-height: 8rem; resize: vertical; }
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--stone);
   margin: 0 0 0.35rem;
 }
 .finished-stop {
@@ -488,9 +522,9 @@ textarea { min-height: 8rem; resize: vertical; }
   letter-spacing: -0.02em;
   color: var(--stone);
 }
-.finished-stop:hover .finished-name { color: var(--gold); }
+.finished-stop:hover .finished-name { color: var(--stone); }
 
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--stone); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .button, .inscription-link h2, .day-stop h2, .finished-name, .card h3 {
@@ -503,6 +537,15 @@ textarea { min-height: 8rem; resize: vertical; }
   .home-grid { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); align-items: start; }
   .split-forms { grid-template-columns: 1fr 1fr; align-items: start; }
   .hero { padding-top: 5rem; }
+  .door {
+    grid-template-columns: minmax(16rem, 26rem) minmax(0, 1fr);
+    gap: 2rem 3.25rem;
+    align-items: center;
+    padding-top: 1.6rem;
+  }
+  .plot img { aspect-ratio: 4 / 5; max-height: 34rem; }
+  .rhythms { gap: 1.15rem; }
+  .rhythms h2 { font-size: clamp(3rem, 4.4vw, 4.25rem); }
 }
 @media (max-width: 800px) {
   .day { grid-template-columns: 1fr; row-gap: 0.85rem; }
