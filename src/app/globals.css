@@ -306,6 +306,41 @@ a.button, a.button:visited, button.button { color: var(--limestone-lit); }
 .entry:hover { text-decoration: none; }
 .entry:hover .name { color: var(--boxwood); }
 .entry + .entry { margin-top: 3.15rem; }
+a.entry + a.entry { margin-top: 2.15rem; }
+a.person + a.person { margin-top: 3.6rem; }
+.kind {
+  margin: 0 0 0.3rem;
+  font-family: var(--sans);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--boxwood);
+}
+.entry .name { font-size: clamp(1.85rem, 3vw, 2.2rem); }
+.once {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 36rem;
+}
+.once li {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  color: #3f3a34;
+}
+.once li + li { margin-top: 0.4rem; }
+.once-name { font-style: normal; }
+.work { padding-top: 2.75rem; }
+.work .brass { margin: 1.5rem 0; }
+.days { margin-top: 1.75rem; }
+.days .day-group + .day-group { margin-top: 1.15rem; }
+.days .day-group > h2 { margin-bottom: 0.35rem; }
+.days .entry .name { font-size: 1.9rem; }
+.days .task-line { margin-top: 0.4rem; }
 .task-line {
   list-style: none;
   margin: 0.85rem 0 0;

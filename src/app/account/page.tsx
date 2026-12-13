@@ -41,7 +41,7 @@ export default async function AccountPage() {
           <p>Add the person you are remembering. A cemetery and a few words are enough to begin.</p>
         ) : null}
         {people.map((person) => (
-          <a className="entry" href={`/account/people/${person.id}`} key={person.id}>
+          <a className="entry person" href={`/account/people/${person.id}`} key={person.id}>
             <h3 className="name display">{person.name}</h3>
             {person.remembrance ? <p className="remembrance">{person.remembrance}</p> : null}
             {person.cemetery ? <p className="entry-meta">{person.cemetery}</p> : null}

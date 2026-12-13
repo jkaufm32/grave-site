@@ -34,28 +34,29 @@ export default async function WorkPage() {
   }
 
   return (
-    <div className="page">
+    <div className="page work">
       <header className="intro">
         <p className="label">Work list</p>
         <h1>Work by day</h1>
         <p>Open a visit, confirm the day, and leave a note when it is done.</p>
-        <p className="quiet">
-          Weekly is a standing clean. Monthly is flowers or a check. An occasion is a birthday, a holiday, or a chosen
-          day.
-        </p>
       </header>
       <hr className="brass" />
       {people.length > 0 ? (
-        <section aria-label="People">
+        <ul className="once">
           {people.map((person) => (
-            <div className="entry" key={person.id}>
-              <h2 className="name display">{person.name}</h2>
-              {person.remembrance ? <p className="remembrance">{person.remembrance}</p> : null}
-            </div>
+            <li key={person.id}>
+              {person.remembrance ? (
+                <>
+                  <span className="once-name">{person.name}.</span> {person.remembrance}
+                </>
+              ) : (
+                <span className="once-name">{person.name}</span>
+              )}
+            </li>
           ))}
-        </section>
+        </ul>
       ) : null}
-      <div className="band">
+      <div className="days">
         {groups.length === 0 ? <p>Nothing is waiting.</p> : null}
         {groups.map((group) => (
           <section className="day-group" key={group.date} aria-label={formatDay(group.date)}>
