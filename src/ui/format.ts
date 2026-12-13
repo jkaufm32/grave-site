@@ -52,3 +52,28 @@ export function statusLabel(status: VisitStatus): string {
   if (status === "scheduled") return "Scheduled";
   return "Done";
 }
+
+function phrase(items: string[]): string {
+  const words = items.map((item) => item.charAt(0).toLowerCase() + item.slice(1));
+  if (words.length === 1) return words[0];
+  if (words.length === 2) return `${words[0]} and ${words[1]}`;
+  return `${words.slice(0, -1).join(", ")}, and ${words[words.length - 1]}`;
+}
+
+/** One sentence for a visit note: what it is, what was asked, and where it stands. */
+export function visitSentence(visit: Visit, withFamily = false): string {
+  const tasks = taskItems(visit);
+  const family = withFamily ? ` for ${visit.family.name}` : "";
+  const past = visit.status !== "done" && visit.visitOn < todayISO();
+  const state = visit.status === "done" ? "finished" : visit.status === "scheduled" ? "on the schedule" : "still to be set";
+  const when = past && visit.status !== "done" ? `${state}, past the day` : state;
+  const head =
+    visit.cadence === "weekly"
+      ? `A weekly visit${family}`
+      : visit.cadence === "monthly"
+        ? `A monthly visit${family}`
+        : visit.cadence === "one_time"
+          ? `A single visit${family}`
+          : `${visit.occasion?.trim() || "A particular day"}${family}`;
+  return tasks.length === 0 ? `${head}, ${when}.` : `${head}: ${phrase(tasks)}, ${when}.`;
+}
