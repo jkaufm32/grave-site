@@ -65,7 +65,7 @@ export function visitSentence(visit: Visit, withFamily = false): string {
   const tasks = taskItems(visit);
   const family = withFamily ? ` for ${visit.family.name}` : "";
   const past = visit.status !== "done" && visit.visitOn < todayISO();
-  const state = visit.status === "done" ? "finished" : visit.status === "scheduled" ? "on the schedule" : "still to be set";
+  const state = visit.status === "done" ? "finished" : visit.status === "scheduled" ? "on the schedule" : "not yet on the schedule";
   const when = past && visit.status !== "done" ? `${state}, past the day` : state;
   const head =
     visit.cadence === "weekly"
