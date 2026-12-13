@@ -14,20 +14,22 @@ export function VisitCard({
 }) {
   const tasks = taskItems(visit);
   const past = visit.status !== "done" && visit.visitOn < todayISO();
-  const detail = [
-    showDate ? formatDay(visit.visitOn) : null,
-    cadenceLabel(visit),
-    tasks.length > 0 ? tasks.join(", ") : "A visit",
-    statusLabel(visit.status),
-    past ? "Past the day" : null,
-  ]
+  const detail = [showDate ? formatDay(visit.visitOn) : null, cadenceLabel(visit), statusLabel(visit.status), past ? "Past the day" : null]
     .filter((part) => part != null && part !== "")
     .join(" · ");
 
   return (
     <a className="entry" href={href}>
       <p className="name">{visit.person.name}</p>
-      {visit.person.remembrance ? <p className="remembrance">{visit.person.remembrance}</p> : null}
+      {tasks.length > 0 ? (
+        <ul className="task-line">
+          {tasks.map((task) => (
+            <li key={task}>{task}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="task-line">A visit</p>
+      )}
       <p className="entry-meta">{detail}</p>
       {showFamily ? (
         <p className="entry-meta">

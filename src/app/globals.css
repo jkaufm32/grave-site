@@ -306,8 +306,19 @@ a.button, a.button:visited, button.button { color: var(--limestone-lit); }
 .entry:hover { text-decoration: none; }
 .entry:hover .name { color: var(--boxwood); }
 .entry + .entry { margin-top: 3.15rem; }
-.entry-meta, .meta {
+.task-line {
+  list-style: none;
   margin: 0.85rem 0 0;
+  padding: 0;
+  max-width: 36rem;
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.task-line li + li { margin-top: 0.2rem; }
+.entry-meta, .meta {
+  margin: 0.45rem 0 0;
   color: var(--ink-soft);
   font-size: 1rem;
   line-height: 1.45;
