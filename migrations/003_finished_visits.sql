@@ -1,0 +1,60 @@
+-- Finished sample visits for the Hart family. The open week is unchanged.
+insert into visits (
+  id, family_id, person_id, cadence, occasion, occasion_date, visit_on,
+  clean_stone, flowers, flag, photo, note_to_leave, extra_notes,
+  status, caretaker_note, completed_at
+) values
+  (
+    'c1111111-1111-4111-8111-111111111111',
+    '33333333-3333-4333-8333-333333333333',
+    '44444444-4444-4444-8444-444444444444',
+    'weekly',
+    null,
+    null,
+    '2026-11-16',
+    true,
+    false,
+    false,
+    true,
+    '',
+    '',
+    'done',
+    'Leaves swept off the base. The letters are clear.',
+    '2026-11-16T21:00:00Z'
+  ),
+  (
+    'c2222222-2222-4222-8222-222222222222',
+    '33333333-3333-4333-8333-333333333333',
+    '44444444-4444-4444-8444-444444444444',
+    'one_time',
+    null,
+    null,
+    '2026-10-19',
+    false,
+    true,
+    false,
+    true,
+    '',
+    '',
+    'done',
+    'A small bunch of roses set at the stone.',
+    '2026-10-19T20:00:00Z'
+  ),
+  (
+    'c3333333-3333-4333-8333-333333333333',
+    '33333333-3333-4333-8333-333333333333',
+    '44444444-4444-4444-8444-444444444444',
+    'one_time',
+    null,
+    null,
+    '2026-09-07',
+    false,
+    false,
+    false,
+    true,
+    '',
+    '',
+    'done',
+    'A photograph from the garden, after the rain.',
+    '2026-09-07T19:30:00Z'
+  );

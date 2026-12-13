@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { StoneCompare } from "@/components/stone-compare";
 import { listPeople, listVisits } from "@/lib/records";
 import type { Visit } from "@/lib/types";
-import { statusLabel, taskItems } from "@/ui/format";
+import { taskItems } from "@/ui/format";
 import { currentSession } from "@/ui/session";
 
 export const metadata: Metadata = { title: "Home" };
@@ -28,7 +28,19 @@ function visitTitle(visit: Visit): string {
   if (visit.cadence === "weekly") return "Weekly clean";
   if (visit.cadence === "monthly") return "Monthly visit";
   if (visit.occasion) return visit.occasion;
+  if (visit.tasks.flowers) return "Flowers";
+  if (visit.tasks.photo) return "A photograph";
   return "A visit";
+}
+
+const PAST_PHOTOS: Record<string, string> = {
+  "c1111111-1111-4111-8111-111111111111": "/visit-clean.jpg",
+  "c2222222-2222-4222-8222-222222222222": "/visit-flowers.jpg",
+  "c3333333-3333-4333-8333-333333333333": "/visit-close.jpg",
+};
+
+function visitPhoto(id: string): string {
+  return PAST_PHOTOS[id] ?? "/visit-clean.jpg";
 }
 
 function formatWhen(iso: string): string {
@@ -49,8 +61,7 @@ export default async function AccountPage() {
   const open = visits.filter((visit) => visit.status !== "done").sort((a, b) => a.visitOn.localeCompare(b.visitOn));
   const featured = people.find((person) => person.id === open[0]?.person.id) ?? people[0];
   const mine = featured ? visits.filter((visit) => visit.person.id === featured.id) : [];
-  const done = mine.filter((visit) => visit.status === "done").sort((a, b) => b.visitOn.localeCompare(a.visitOn));
-  const timeline = done.length > 0 ? done : [...mine].sort((a, b) => a.visitOn.localeCompare(b.visitOn));
+  const timeline = mine.filter((visit) => visit.status === "done").sort((a, b) => b.visitOn.localeCompare(a.visitOn));
   const plan = open.find((visit) => visit.person.id === featured?.id) ?? open[0] ?? null;
   const others = people.filter((person) => person.id !== featured?.id);
 
@@ -72,7 +83,7 @@ export default async function AccountPage() {
             <p className="cemetery">{featured.cemetery || "Cemetery not set"}</p>
             {featured.plotNotes ? <p className="plot-notes">{featured.plotNotes}</p> : null}
             <hr className="brass" />
-            <StoneCompare before="/hearthstone-before.jpg" after="/hearthstone-garden.jpg" />
+            <StoneCompare before="/hearthstone-leaves.jpg" after="/hearthstone-garden.jpg" />
             <p className="compare-note">Before the visit, and after.</p>
           </article>
 
@@ -128,10 +139,12 @@ export default async function AccountPage() {
                 return (
                   <li key={visit.id}>
                     <a href={`/account/visits/${visit.id}`}>
-                      <time dateTime={visit.visitOn}>{formatWhen(visit.visitOn)}</time>
-                      <strong>{visitTitle(visit)}</strong>
-                      <span>{detail}</span>
-                      <em>{statusLabel(visit.status)}</em>
+                      <img src={visitPhoto(visit.id)} alt="" width={96} height={96} />
+                      <span className="timeline-copy">
+                        <time dateTime={visit.visitOn}>{formatWhen(visit.visitOn)}</time>
+                        <strong>{visitTitle(visit)}</strong>
+                        <span>{detail}</span>
+                      </span>
                     </a>
                   </li>
                 );

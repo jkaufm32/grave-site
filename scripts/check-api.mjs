@@ -137,7 +137,10 @@ async function main() {
   assert(evelyn.remembrance.includes("garden gate"), "remembrance missing");
 
   const visits = await api("/api/visits", { cookie: familyCookie });
-  assert(visits.data.visits.length === 3, `expected 3 demo visits, got ${visits.data.visits.length}`);
+  const openVisits = visits.data.visits.filter((visit) => visit.status !== "done");
+  const finishedVisits = visits.data.visits.filter((visit) => visit.status === "done");
+  assert(openVisits.length === 3, `expected 3 open demo visits, got ${openVisits.length}`);
+  assert(finishedVisits.length >= 3, `expected finished sample visits, got ${finishedVisits.length}`);
   const weekly = visits.data.visits.find((visit) => visit.id === demo.data.visits[0].id);
   const monthly = visits.data.visits.find((visit) => visit.id === demo.data.visits[1].id);
   const occasion = visits.data.visits.find((visit) => visit.id === demo.data.visits[2].id);
