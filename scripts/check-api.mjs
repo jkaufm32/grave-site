@@ -137,7 +137,10 @@ async function main() {
   assert(evelyn.remembrance.includes("garden gate"), "remembrance missing");
 
   const visits = await api("/api/visits", { cookie: familyCookie });
-  assert(visits.data.visits.length === 3, `expected 3 demo visits, got ${visits.data.visits.length}`);
+  assert(visits.data.visits.length === 6, `expected 6 demo visits, got ${visits.data.visits.length}`);
+  const finished = visits.data.visits.filter((visit) => visit.status === "done");
+  assert(finished.length === 3, `expected 3 finished visits, got ${finished.length}`);
+  assert(finished.every((visit) => typeof visit.caretakerNote === "string" && visit.caretakerNote.length > 8), "finished note");
   const weekly = visits.data.visits.find((visit) => visit.id === demo.data.visits[0].id);
   const monthly = visits.data.visits.find((visit) => visit.id === demo.data.visits[1].id);
   const occasion = visits.data.visits.find((visit) => visit.id === demo.data.visits[2].id);
@@ -162,6 +165,7 @@ async function main() {
   assert(queue.status === 200, "queue failed");
   const queuedIds = queue.data.days.flatMap((day) => day.visits.map((visit) => visit.id));
   for (const visit of demo.data.visits) assert(queuedIds.includes(visit.id), `queue missing ${visit.label}`);
+  for (const visit of finished) assert(!queuedIds.includes(visit.id), `finished visit still queued ${visit.id}`);
   const dates = queue.data.days.map((day) => day.date);
   assert(dates.every((date, index) => index === 0 || dates[index - 1] <= date), "queue is not ordered by date");
   const queuedWeekly = queue.data.days.flatMap((day) => day.visits).find((visit) => visit.id === weekly.id);

@@ -1,0 +1,60 @@
+-- Finished sample visits so the family timeline is not empty. Fiction.
+insert into visits (
+  id, family_id, person_id, cadence, occasion, occasion_date, visit_on,
+  clean_stone, flowers, flag, photo, note_to_leave, extra_notes, status,
+  caretaker_note, completed_at
+) values
+  (
+    '99999999-9999-4999-8999-999999999991',
+    '33333333-3333-4333-8333-333333333333',
+    '44444444-4444-4444-8444-444444444444',
+    'weekly',
+    null,
+    null,
+    '2026-11-16',
+    true,
+    false,
+    false,
+    true,
+    '',
+    '',
+    'done',
+    'Leaves swept off the letters.',
+    '2026-11-16T16:00:00Z'
+  ),
+  (
+    '99999999-9999-4999-8999-999999999992',
+    '33333333-3333-4333-8333-333333333333',
+    '55555555-5555-4555-8555-555555555555',
+    'monthly',
+    null,
+    null,
+    '2026-11-02',
+    false,
+    true,
+    false,
+    true,
+    '',
+    '',
+    'done',
+    'A small bunch set at the base.',
+    '2026-11-02T16:00:00Z'
+  ),
+  (
+    '99999999-9999-4999-8999-999999999993',
+    '33333333-3333-4333-8333-333333333333',
+    '44444444-4444-4444-8444-444444444444',
+    'one_time',
+    null,
+    null,
+    '2026-10-19',
+    false,
+    false,
+    false,
+    true,
+    '',
+    '',
+    'done',
+    'Taken after the stone was cleared.',
+    '2026-10-19T16:00:00Z'
+  );

@@ -36,6 +36,7 @@ Seeded records:
 - A weekly clean of Evelyn's stone on 2026-12-14 (scheduled).
 - A monthly flower visit for Arthur on 2027-01-12 (scheduled).
 - Evelyn's birthday on 2026-12-28 (requested), with flowers, a photo, and a note to leave.
+- Three finished visits already on the family timeline: a weekly clean on 2026-11-16, monthly flowers on 2026-11-02, and a photograph on 2026-10-19. Each has a caretaker note.
 
 ## Storage
 
