@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Account } from "@/lib/types";
 import { SignOut } from "@/components/sign-out";
+import { Sprig } from "@/components/sprig";
 
 export function Shell({ children, account }: { children: ReactNode; account: Account | null }) {
   return (
@@ -11,7 +12,8 @@ export function Shell({ children, account }: { children: ReactNode; account: Acc
       <div className="wrap">
         <header className="site-header">
           <a className="wordmark" href="/">
-            Tend
+            <Sprig />
+            <span>Tend</span>
           </a>
           {account?.role === "family" ? (
             <nav className="nav" aria-label="Family">

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { DemoSignIn } from "@/components/demo-sign-in";
 import { LoginForm } from "@/components/login-form";
-import { Sprig } from "@/components/sprig";
 import { DEMO_CARETAKER, DEMO_FAMILY } from "@/lib/demo";
 import { formatDay, todayISO } from "@/ui/format";
 
@@ -10,7 +9,6 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function LoginPage() {
   return (
     <article className="letter">
-      <Sprig />
       <p className="dateline">{formatDay(todayISO())}</p>
       <h1>Sign in</h1>
       <hr className="rule" />
