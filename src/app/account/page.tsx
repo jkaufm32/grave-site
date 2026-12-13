@@ -24,6 +24,18 @@ function planDetail(visit: Visit): string {
   return "A day the family already keeps.";
 }
 
+const FINISHED_PHOTOS: Record<string, string> = {
+  "99999999-9999-4999-8999-999999999991": "/stone-after.jpg",
+  "99999999-9999-4999-8999-999999999992": "/visit-flowers.jpg",
+  "99999999-9999-4999-8999-999999999993": "/visit-plot.jpg",
+};
+
+function timelineTitle(visit: Visit): string {
+  if (visit.tasks.flowers && !visit.tasks.cleanStone) return "Flowers";
+  if (visit.tasks.photo && !visit.tasks.cleanStone && !visit.tasks.flowers) return "A photograph";
+  return planTitle(visit);
+}
+
 function shortDay(iso: string): string {
   const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
   return new Intl.DateTimeFormat("en-US", {
@@ -118,9 +130,14 @@ export default async function AccountPage() {
             {past.map((visit) => (
               <li key={visit.id}>
                 <a href={`/account/visits/${visit.id}`}>
-                  <time dateTime={visit.visitOn}>{shortDay(visit.visitOn)}</time>
-                  <strong>{planTitle(visit)}</strong>
-                  <p>{visitSentence(visit)}</p>
+                  {FINISHED_PHOTOS[visit.id] ? (
+                    <img src={FINISHED_PHOTOS[visit.id]} alt="Photograph from this visit." width={1280} height={720} />
+                  ) : null}
+                  <span>
+                    <time dateTime={visit.visitOn}>{shortDay(visit.visitOn)}</time>
+                    <strong>{timelineTitle(visit)}</strong>
+                    <p>{visit.caretakerNote || visitSentence(visit)}</p>
+                  </span>
                 </a>
               </li>
             ))}
