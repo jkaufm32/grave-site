@@ -21,14 +21,11 @@ export default function HomePage() {
           arrives. Tend is the arrangement with a caretaker who already walks that ground: he cleans and sets the grave
           on a schedule, or on a day you name.
         </p>
-        <div className="actions">
-          <a className="button" href="/login">
-            See the sample week
-          </a>
-          <a className="button secondary" href="/signup">
-            Create an account
-          </a>
-        </div>
+        <DemoSignIn />
+        <p className="fine">Try the demo opens the family home. The other button opens the caretaker&apos;s list.</p>
+        <p className="hint">
+          <a href="/signup">Create an account</a>
+        </p>
       </section>
 
       <section className="band" aria-labelledby="ways-title">
