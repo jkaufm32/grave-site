@@ -1,13 +1,38 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { listPeople, listVisits } from "@/lib/records";
-import { VisitCard } from "@/components/visit-card";
-import { formatDay, todayISO } from "@/ui/format";
+import type { Visit } from "@/lib/types";
+import { StoneCompare } from "@/components/stone-compare";
+import { visitSentence } from "@/ui/format";
 import { currentSession } from "@/ui/session";
 
 export const metadata: Metadata = { title: "Your people" };
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+function planTitle(visit: Visit): string {
+  if (visit.cadence === "weekly") return "Weekly";
+  if (visit.cadence === "monthly") return "Monthly";
+  if (visit.cadence === "one_time") return "One time";
+  return visit.occasion?.trim() || "A named day";
+}
+
+function planDetail(visit: Visit): string {
+  if (visit.cadence === "weekly") return "A standing clean of the stone.";
+  if (visit.cadence === "monthly") return "Flowers, or a look, on a day of the month.";
+  if (visit.cadence === "one_time") return "A single visit.";
+  return "A day the family already keeps.";
+}
+
+function shortDay(iso: string): string {
+  const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
 
 export default async function AccountPage() {
   const session = await currentSession();
@@ -15,71 +40,142 @@ export default async function AccountPage() {
   const family = session.account.family;
   const [people, visits] = await Promise.all([listPeople(family.id), listVisits({ familyId: family.id })]);
   const upcoming = visits.filter((visit) => visit.status !== "done");
-  const done = visits.filter((visit) => visit.status === "done");
+  const past = visits.filter((visit) => visit.status === "done").sort((a, b) => (a.visitOn < b.visitOn ? 1 : -1));
+  const active = upcoming[0] ?? null;
+  const person = active?.person ?? people[0] ?? null;
   const sample = family.email === "family@example.com";
-  const sentence = sample
-    ? `${family.connection || "The family"}, remembering Evelyn and Arthur: a weekly clean, monthly flowers, and a birthday still ahead.`
-    : family.connection
-      ? `${family.connection}, and the visits asked for the people remembered here.`
-      : "The people remembered here, and the visits asked for them.";
+  const others = person ? people.filter((item) => item.id !== person.id) : people;
 
   return (
-    <article className="letter">
-      <p className="dateline">{formatDay(todayISO())}</p>
-      <h1>{family.name}</h1>
-      <hr className="rule" />
-      <p className="sentence">{sentence}</p>
-      {sample ? <p className="fine">These people are fiction.</p> : null}
-
-      <section className="letter-section" aria-labelledby="people-title">
-        <h2 id="people-title">People</h2>
-        <hr className="rule long" />
-        {people.length === 0 ? (
+    <article className="letter home-phone">
+      {person ? (
+        <section className="memorial" aria-labelledby="person-name">
+          <p className="dateline">{person.cemetery || "A place kept"}</p>
+          <h1 id="person-name">{person.name}</h1>
+          {person.plotNotes ? <p className="where">{person.plotNotes}</p> : null}
+          <StoneCompare />
+        </section>
+      ) : (
+        <section className="memorial">
+          <h1>Someone to remember</h1>
           <p>Add the person you are remembering. A cemetery and a few words are enough to begin.</p>
-        ) : (
-          <div className="notes">
-            {people.map((person) => (
-              <a className="note" href={`/account/people/${person.id}`} key={person.id}>
-                {person.cemetery ? <p className="place">{person.cemetery}</p> : null}
-                <h3>{person.name}</h3>
-                <hr className="rule" />
-                <p className="sentence">{person.remembrance || "A name, kept here."}</p>
-              </a>
+          <p className="follow">
+            <a href="/account/people/new">Add someone</a>
+          </p>
+        </section>
+      )}
+
+      <section className="plan-row" id="plans" aria-labelledby="plan-title">
+        <div>
+          <p className="dateline" id="plan-title">
+            Active plan
+          </p>
+          {active ? (
+            <>
+              <h2>{planTitle(active)}</h2>
+              <p>{planDetail(active)}</p>
+            </>
+          ) : (
+            <p>
+              No visit is on the books yet. <a href="/account/requests/new">Ask for one</a>.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <h2 className="block-title">What to ask</h2>
+      <ul className="quick">
+        <li>
+          <a href="/account/requests/new">
+            <FlowerMark />
+            Flowers
+            <span>Ask for a bunch.</span>
+          </a>
+        </li>
+        <li>
+          <a href="/account/requests/new">
+            <CameraMark />
+            A photo
+            <span>Ask for one after the visit.</span>
+          </a>
+        </li>
+        <li>
+          <a href={active ? `/account/visits/${active.id}` : "/account/requests/new"}>
+            <NoteMark />
+            A concern
+            <span>Tell the caretaker.</span>
+          </a>
+        </li>
+      </ul>
+
+      <section aria-labelledby="past-title">
+        <h2 id="past-title" className="block-title">
+          Past visits
+        </h2>
+        {past.length === 0 ? <p>Nothing is finished yet.</p> : null}
+        {past.length > 0 ? (
+          <ol className="timeline">
+            {past.map((visit) => (
+              <li key={visit.id}>
+                <a href={`/account/visits/${visit.id}`}>
+                  <time dateTime={visit.visitOn}>{shortDay(visit.visitOn)}</time>
+                  <strong>{planTitle(visit)}</strong>
+                  <p>{visitSentence(visit)}</p>
+                </a>
+              </li>
             ))}
-          </div>
-        )}
+          </ol>
+        ) : null}
+      </section>
+
+      {others.length > 0 ? (
+        <p className="follow">
+          Also remembered:{" "}
+          {others.map((item, index) => (
+            <span key={item.id}>
+              {index > 0 ? ", " : null}
+              <a href={`/account/people/${item.id}`}>{item.name}</a>
+            </span>
+          ))}
+          .
+        </p>
+      ) : null}
+      {person ? (
         <p className="follow">
           <a href="/account/people/new">Add someone</a>
         </p>
-      </section>
-
-      <section className="letter-section" aria-labelledby="visits-title">
-        <h2 id="visits-title">Still ahead</h2>
-        <hr className="rule long" />
-        {upcoming.length === 0 ? <p>Nothing is waiting. Request a visit when you are ready.</p> : null}
-        {upcoming.length > 0 ? (
-          <div className="notes">
-            {upcoming.map((visit) => (
-              <VisitCard key={visit.id} visit={visit} href={`/account/visits/${visit.id}`} />
-            ))}
-          </div>
-        ) : null}
-        <p className="follow">
-          <a href="/account/requests/new">Request a visit</a>
-        </p>
-      </section>
-
-      {done.length > 0 ? (
-        <section className="letter-section" aria-labelledby="done-title">
-          <h2 id="done-title">Finished</h2>
-          <hr className="rule long" />
-          <div className="notes">
-            {done.map((visit) => (
-              <VisitCard key={visit.id} visit={visit} href={`/account/visits/${visit.id}`} />
-            ))}
-          </div>
-        </section>
       ) : null}
+      {sample ? <p className="fine">These people are fiction.</p> : null}
     </article>
+  );
+}
+
+function FlowerMark() {
+  return (
+    <svg className="mark-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="8.2" cy="11" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="15.8" cy="11" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="12" cy="13.2" r="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M12 15.2v5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+function CameraMark() {
+  return (
+    <svg className="mark-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 8.5 9.2 6h5.6L16 8.5H19a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="12" cy="13" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+function NoteMark() {
+  return (
+    <svg className="mark-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 4h8l4 4v12H7z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M15 4v4h4M9 12h6M9 16h4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
   );
 }
