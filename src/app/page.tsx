@@ -13,18 +13,10 @@ export default function HomePage() {
       <figure className="plot">
         <img
           src="/stone.jpg"
-          alt="A low granite marker in the grass. The name Charles Anson Bond is cut into the face."
+          alt="An unmarked granite marker set level with the grass."
           width={1280}
-          height={892}
+          height={720}
         />
-        <figcaption>
-          Photograph by{" "}
-          <a href="https://commons.wikimedia.org/wiki/File:Charles_Anson_Bond_headstone_-_Green_Lawn_Cemetery_(44412285525).jpg">
-            Tim Evanson
-          </a>
-          ,{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.
-        </figcaption>
       </figure>
       <p className="dateline">{formatDay(todayISO())}</p>
       <h1 className="rhythms">

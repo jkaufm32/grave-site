@@ -158,13 +158,7 @@ strong { font-weight: 500; }
   width: 100%;
   height: 13.5rem;
   object-fit: cover;
-  object-position: center 42%;
-}
-.plot figcaption {
-  font-family: var(--sans);
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  margin: 0.4rem 0 0;
+  object-position: center 70%;
 }
 .rhythms {
   font-weight: 600;
