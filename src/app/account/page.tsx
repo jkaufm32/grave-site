@@ -1,89 +1,151 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { StoneCompare } from "@/components/stone-compare";
 import { listPeople, listVisits } from "@/lib/records";
-import type { Visit } from "@/lib/types";
-import { cadenceClass, cadenceLabel, formatDay, statusLabel, taskItems, todayISO } from "@/ui/format";
+import type { Person, Visit } from "@/lib/types";
+import { formatDayParts, taskItems } from "@/ui/format";
 import { currentSession } from "@/ui/session";
 
 export const metadata: Metadata = { title: "Your people" };
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function VisitLine({ visit, href }: { visit: Visit; href: string }) {
-  const tasks = taskItems(visit);
-  const past = visit.status !== "done" && visit.visitOn < todayISO();
-  return (
-    <a className="tending-line" href={href}>
-      <span className={`tending-kind ${cadenceClass(visit.cadence)}`}>{cadenceLabel(visit)}</span>
-      <span>
-        {formatDay(visit.visitOn)}
-        {". "}
-        {tasks.length > 0 ? tasks.join(", ") : "A visit"}
-        {". "}
-      </span>
-      <span className={`status ${visit.status}`}>{statusLabel(visit.status)}</span>
-      {past ? <span className="status overdue">Past the day</span> : null}
-    </a>
-  );
+function planName(visit: Visit): string {
+  if (visit.cadence === "weekly") return "Weekly";
+  if (visit.cadence === "monthly") return "Monthly";
+  if (visit.occasion) return visit.occasion;
+  return "A named day";
 }
 
-export default async function AccountPage() {
+function visitTitle(visit: Visit): string {
+  if (visit.cadence === "special_occasion" && visit.occasion) return visit.occasion;
+  if (visit.cadence === "weekly") return "Weekly clean";
+  if (visit.cadence === "monthly") return "Monthly visit";
+  if (visit.tasks.flowers) return "Flowers";
+  if (visit.tasks.photo) return "A photograph";
+  return "A visit";
+}
+
+function visitDetail(visit: Visit): string {
+  if (visit.status === "done" && visit.caretakerNote) return visit.caretakerNote;
+  const tasks = taskItems(visit);
+  if (tasks.length > 0) return tasks.join(". ") + ".";
+  return "A visit.";
+}
+
+function shortDay(iso: string): string {
+  const parts = formatDayParts(iso);
+  return `${parts.month.slice(0, 3)} ${parts.day}, ${parts.year}`;
+}
+
+function soonestOpen(personId: string, visits: Visit[]): string {
+  const open = visits.filter((visit) => visit.person.id === personId && visit.status !== "done");
+  return open[0]?.visitOn ?? "9999-99-99";
+}
+
+export default async function AccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await currentSession();
   if (!session?.account.family) redirect("/login");
   const family = session.account.family;
   const [people, visits] = await Promise.all([listPeople(family.id), listVisits({ familyId: family.id })]);
-  const upcoming = visits.filter((visit) => visit.status !== "done");
-  const done = visits.filter((visit) => visit.status === "done");
-  const sample = family.email === "family@example.com";
+  const ordered = [...people].sort((a, b) => soonestOpen(a.id, visits).localeCompare(soonestOpen(b.id, visits)));
+  const query = await searchParams;
+  const requested = Array.isArray(query.person) ? query.person[0] : query.person;
+  const person = ordered.find((item) => item.id === requested) ?? ordered[0];
 
   return (
     <div className="page family-home">
-      <header className="narrow">
-        {sample ? <p className="sample">Sample family</p> : null}
-        <h1>{family.name}</h1>
-        <p className="quiet">{family.connection || "Your account"}</p>
-        {sample ? (
-          <p>Evelyn and Arthur, the weekly clean, the monthly flowers, and the birthday visit are the sample week.</p>
-        ) : (
-          <p>The people you are remembering, and the visits asked for them.</p>
-        )}
-        <p className="family-actions">
+      {person ? (
+        <Memorial person={person} people={ordered} visits={visits.filter((visit) => visit.person.id === person.id)} />
+      ) : (
+        <p>
+          Add the person you are remembering. A cemetery and a few words are enough to begin.{" "}
           <a href="/account/people/new">Add someone</a>
-          <a href="/account/requests/new">Request a visit</a>
         </p>
-        {people.length === 0 ? <p>Add the person you are remembering. A cemetery and a few words are enough to begin.</p> : null}
-        {people.length > 0 && upcoming.length === 0 ? <p>Nothing is waiting. Request a visit when you are ready.</p> : null}
-      </header>
-      <div className="inscriptions">
-        {people.map((person) => {
-          const open = upcoming.filter((visit) => visit.person.id === person.id);
-          const finished = done.filter((visit) => visit.person.id === person.id);
-          return (
-            <article className="inscription" key={person.id}>
-              <a className="inscription-link" href={`/account/people/${person.id}`}>
-                <h2>{person.name}</h2>
-                {person.cemetery ? <p className="cemetery">{person.cemetery}</p> : null}
-              </a>
-              {person.remembrance ? <p className="remembrance">{person.remembrance}</p> : null}
-              {open.length > 0 ? (
-                <div className="tending">
-                  {open.map((visit) => (
-                    <VisitLine key={visit.id} visit={visit} href={`/account/visits/${visit.id}`} />
-                  ))}
-                </div>
-              ) : null}
-              {finished.length > 0 ? (
-                <div className="tending finished">
-                  <p className="kicker">Finished</p>
-                  {finished.map((visit) => (
-                    <VisitLine key={visit.id} visit={visit} href={`/account/visits/${visit.id}`} />
-                  ))}
-                </div>
-              ) : null}
-            </article>
-          );
-        })}
-      </div>
+      )}
     </div>
+  );
+}
+
+function Memorial({ person, people, visits }: { person: Person; people: Person[]; visits: Visit[] }) {
+  const open = visits.filter((visit) => visit.status !== "done").sort((a, b) => a.visitOn.localeCompare(b.visitOn));
+  const active = open[0];
+  const timeline = [...visits].sort((a, b) => b.visitOn.localeCompare(a.visitOn));
+  const ask = `/account/requests/new?person=${person.id}`;
+
+  return (
+    <>
+      {people.length > 1 ? (
+        <nav className="who" aria-label="People">
+          {people.map((item) => (
+            <a key={item.id} href={item.id === person.id ? "/account" : `/account?person=${item.id}`} aria-current={item.id === person.id ? "true" : undefined}>
+              {item.name}
+            </a>
+          ))}
+          <a href="/account/people/new">Add someone</a>
+        </nav>
+      ) : (
+        <p className="hint">
+          <a href="/account/people/new">Add someone</a>
+        </p>
+      )}
+      <article className="memorial">
+        <h1>{person.name}</h1>
+        {person.cemetery ? <p className="cemetery">{person.cemetery}</p> : null}
+        <StoneCompare />
+        <p className="fine">Before the visit, and after.</p>
+        {active ? (
+          <section className="active-plan" aria-labelledby="plan-title">
+            <p className="kicker">Active</p>
+            <h2 id="plan-title">{planName(active)}</h2>
+            <p>{visitDetail(active)}</p>
+          </section>
+        ) : (
+          <section className="active-plan">
+            <p className="kicker">Active</p>
+            <h2>No plan yet</h2>
+            <p>Ask for a weekly clean, a monthly visit, or a named day.</p>
+          </section>
+        )}
+        <section aria-label="Actions">
+          <div className="action-row">
+            <a className="action" href={`${ask}&ask=flowers`}>
+              <strong>Flowers</strong>
+              <span>Ask for a bunch</span>
+            </a>
+            <a className="action" href={`${ask}&ask=photo`}>
+              <strong>A photo</strong>
+              <span>After the visit</span>
+            </a>
+            <a className="action" href={`${ask}&ask=concern`}>
+              <strong>A concern</strong>
+              <span>Something looks wrong</span>
+            </a>
+          </div>
+        </section>
+        <section className="timeline-block" aria-labelledby="visits-title">
+          <h2 id="visits-title">Visits</h2>
+          {timeline.length === 0 ? <p>Nothing is on the list yet.</p> : null}
+          <ol className="timeline">
+            {timeline.map((visit) => (
+              <li key={visit.id}>
+                <a href={`/account/visits/${visit.id}`}>
+                  <img src="/dusk-plot.jpg" alt="" width={120} height={90} />
+                  <span className="timeline-copy">
+                    <span className="timeline-date">{shortDay(visit.visitOn)}</span>
+                    <strong>{visitTitle(visit)}</strong>
+                    <span>{visitDetail(visit)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </article>
+    </>
   );
 }

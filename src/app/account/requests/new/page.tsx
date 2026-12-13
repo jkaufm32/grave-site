@@ -19,6 +19,8 @@ export default async function NewRequestPage({
   const query = await searchParams;
   const requested = Array.isArray(query.person) ? query.person[0] : query.person;
   const selected = people.some((person) => person.id === requested) ? (requested as string) : (people[0]?.id ?? "");
+  const askRaw = Array.isArray(query.ask) ? query.ask[0] : query.ask;
+  const ask = askRaw === "flowers" || askRaw === "photo" || askRaw === "concern" ? askRaw : "";
 
   return (
     <div className="page narrow">
@@ -29,7 +31,7 @@ export default async function NewRequestPage({
           Add a person first. <a href="/account/people/new">Add someone</a>
         </p>
       ) : (
-        <RequestForm people={people.map((person) => ({ id: person.id, name: person.name }))} selectedId={selected} />
+        <RequestForm people={people.map((person) => ({ id: person.id, name: person.name }))} selectedId={selected} ask={ask} />
       )}
     </div>
   );

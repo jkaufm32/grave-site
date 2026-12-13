@@ -1,26 +1,20 @@
 import type { ReactNode } from "react";
 import type { Account } from "@/lib/types";
+import { FamilyTabs } from "@/components/family-tabs";
 import { SignOut } from "@/components/sign-out";
 
 export function Shell({ children, account }: { children: ReactNode; account: Account | null }) {
+  const family = account?.role === "family";
   return (
     <>
       <a className="skip" href="#content">
         Skip to content
       </a>
-      <div className="wrap">
+      <div className={family ? "wrap with-tabs" : "wrap"}>
         <header className="site-header">
-          <a className="wordmark" href="/">
+          <a className="wordmark" href={family ? "/account" : "/"}>
             Tend
           </a>
-          {account?.role === "family" ? (
-            <nav className="nav" aria-label="Family">
-              <p className="signed-in">{account.family?.name || account.name}</p>
-              <a href="/account">People</a>
-              <a href="/account/profile">Profile</a>
-              <SignOut />
-            </nav>
-          ) : null}
           {account?.role === "caretaker" ? (
             <nav className="nav" aria-label="Caretaker">
               <p className="signed-in">{account.name}</p>
@@ -35,9 +29,11 @@ export function Shell({ children, account }: { children: ReactNode; account: Acc
           ) : null}
         </header>
         <main id="content">{children}</main>
-        <footer className="site-footer">
-          <p>Tend keeps the people, the visits, and the notes for the families who use it.</p>
-        </footer>
+        {family ? <FamilyTabs /> : (
+          <footer className="site-footer">
+            <p>Tend keeps the people, the visits, and the notes for the families who use it.</p>
+          </footer>
+        )}
       </div>
     </>
   );
