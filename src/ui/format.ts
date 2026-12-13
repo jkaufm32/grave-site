@@ -11,6 +11,17 @@ export function formatDay(iso: string): string {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+export function formatDayParts(iso: string): { weekday: string; month: string; day: number; year: number } {
+  const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return {
+    weekday: new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(date),
+    month: new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" }).format(date),
+    day,
+    year,
+  };
+}
+
 export function todayISO(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York",
